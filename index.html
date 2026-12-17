@@ -21,44 +21,57 @@ button{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:80
 .roundinfo{text-align:center;font-size:13px;font-weight:800;color:var(--muted);margin-top:12px}.roundinfo.sudden{color:var(--red)}
 
 /* pitch */
-.field{position:relative;overflow:hidden;border-radius:18px;height:300px;background:repeating-linear-gradient(0deg,#17864f 0px,#17864f 46px,#16804a 46px,#16804a 92px);border:5px solid #e8f3e7;color:white;margin:14px 0}
-.field:before{content:"";position:absolute;left:10%;right:10%;top:15px;height:115px;border:2px solid #ffffffa6;border-top:0;border-radius:0 0 90px 90px}
-.goal{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(58%,280px);height:86px;border:5px solid white;border-bottom:0;border-radius:5px 5px 0 0;overflow:hidden;background:#0a5a3a55}
-.net{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff3a 0 2px,transparent 2px 14px),repeating-linear-gradient(0deg,#ffffff3a 0 2px,transparent 2px 14px)}
+.field{position:relative;overflow:hidden;border-radius:18px;height:370px;max-width:700px;margin:14px auto;background:#17864f;border:5px solid #e8f3e7;color:white}
+.field>svg.bg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.crowd{position:absolute;left:0;top:0;width:100%;height:84px;display:block}
+.fan{transform-box:fill-box;transform-origin:50% 100%}
+.crow{animation:bob 2.4s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(1.6px)}}
+.fan .arms{opacity:0}
+.crowd.cheer .fan{animation:jump .5s ease-out 4}
+.crowd.cheer .fan .arms{opacity:1}
+@keyframes jump{0%{transform:translateY(0)}40%{transform:translateY(-9px)}100%{transform:translateY(0)}}
+.goal{position:absolute;top:72px;left:50%;transform:translateX(-50%);width:min(58%,280px);height:92px;border:5px solid white;border-bottom:0;border-radius:5px 5px 0 0;overflow:hidden;background:#05150d66;z-index:2}
+.net{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff40 0 1.5px,transparent 1.5px 12px),repeating-linear-gradient(0deg,#ffffff40 0 1.5px,transparent 1.5px 12px)}
 .net.shake{animation:netShake .95s ease-out}
 @keyframes netShake{0%{transform:scale(1)}10%{transform:scale(1.14,.84) skewX(-8deg)}24%{transform:scale(.92,1.1) skewX(7deg)}38%{transform:scale(1.08,.93) skewX(-5deg)}52%{transform:scale(.97,1.04) skewX(3deg)}68%{transform:scale(1.02,.99) skewX(-2deg)}100%{transform:scale(1)}}
-.ripple{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #ffffffd0;opacity:0;pointer-events:none}
+.ripple{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #ffffffd0;opacity:0;pointer-events:none;z-index:3}
 .ripple.go{animation:ripple .7s ease-out}
 @keyframes ripple{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(3.2)}}
-.keeper{position:absolute;top:34px;left:50%;transform:translateX(-50%);width:54px;height:72px;filter:drop-shadow(0 3px 2px #06452f88);will-change:transform}
+.keeper{position:absolute;top:76px;left:50%;transform:translateX(-50%);width:66px;height:90px;z-index:3;will-change:transform}
 .keeper svg{display:block;animation:sway 1.5s ease-in-out infinite alternate}
 .keeper.diving svg{animation:none}
-@keyframes sway{from{transform:translateX(-5px) rotate(-3deg)}to{transform:translateX(5px) rotate(3deg)}}
-.ball{position:absolute;left:50%;bottom:43px;transform:translateX(-50%);font-size:36px;line-height:1;will-change:transform;z-index:3}
-.spot{position:absolute;left:50%;bottom:40px;width:12px;height:5px;margin-left:-6px;border-radius:50%;background:#ffffffb0}
-.fieldline{position:absolute;bottom:24px;left:10%;right:10%;border-top:2px solid #ffffffa0}.fieldlabel{position:absolute;bottom:7px;width:100%;text-align:center;font-size:11px;letter-spacing:.12em;font-weight:800;color:#ffffffc9}
-.banner{position:absolute;left:0;right:0;top:42%;text-align:center;font-weight:900;font-size:clamp(34px,10vw,64px);letter-spacing:-.02em;opacity:0;pointer-events:none;text-shadow:0 4px 14px #00000066;z-index:5}
+@keyframes sway{from{transform:translateX(-5px) rotate(-2.5deg)}to{transform:translateX(5px) rotate(2.5deg)}}
+.shooter{position:absolute;left:calc(50% - 98px);bottom:22px;width:80px;height:112px;z-index:3}
+.shooter svg{display:block;overflow:visible}
+.shooter.kick{animation:runup .8s ease-out forwards}
+@keyframes runup{0%{transform:translateY(0)}35%{transform:translateY(-6px)}100%{transform:translateY(-12px)}}
+#kickLeg{transform-box:view-box}
+.shooter.kick #kickLeg{animation:legswing .8s ease-in-out forwards}
+@keyframes legswing{0%{transform:rotate(0)}20%{transform:rotate(26deg)}38%{transform:rotate(-36deg)}100%{transform:rotate(-8deg)}}
+.ball{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);font-size:32px;line-height:1;will-change:transform;z-index:4}
+.banner{position:absolute;left:0;right:0;top:44%;text-align:center;font-weight:900;font-size:clamp(34px,10vw,64px);letter-spacing:-.02em;opacity:0;pointer-events:none;text-shadow:0 4px 14px #00000077;z-index:7}
 .banner.goal{color:var(--lime)}.banner.save{color:#ffd9d7}
 .banner.show{animation:pop 1.2s cubic-bezier(.2,1.3,.4,1) forwards}
 @keyframes pop{0%{opacity:0;transform:scale(.4)}22%{opacity:1;transform:scale(1.15)}55%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1) translateY(-14px)}}
 .field.shake{animation:fieldShake .4s}
 @keyframes fieldShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}}
-.conf{position:absolute;width:7px;height:10px;border-radius:2px;pointer-events:none;z-index:4}
+.conf{position:absolute;width:7px;height:10px;border-radius:2px;pointer-events:none;z-index:6}
 
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.choices button{background:#edf5ed;color:var(--deep);border:1px solid #dce9dc}.choices button:hover{background:#dcefdc}
 .message{text-align:center;font-size:16px;font-weight:800;min-height:25px;margin:8px 0}.roomline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.code{font-weight:900;letter-spacing:.15em;font-size:19px}.smallbtn{padding:9px 12px;font-size:12px}
 .gamebar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:stretch}.gamebar>*{flex:1;min-width:140px}
 .pen{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}.pen select{padding:10px 12px}
 footer{text-align:center;color:#829188;font-size:12px;margin-top:18px}
-@media(max-width:520px){.panel{padding:15px}.field{height:270px}.score{font-size:29px}}
-@media(prefers-reduced-motion:reduce){.net.shake,.field.shake,.keeper svg{animation:none}}
+@media(max-width:520px){.panel{padding:15px}.score{font-size:29px}}
+@media(prefers-reduced-motion:reduce){.net.shake,.field.shake,.keeper svg,.crow,.crowd.cheer .fan,.shooter.kick,.shooter.kick #kickLeg{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top"><div class="brand">⚽ FRIENDS ARCADE</div><div class="topright"><button class="mute" id="muteBtn" title="Sound on/off" aria-label="Sound on/off">🔊</button><div class="pill">2-PLAYER ONLINE GAME</div></div></div>
   <h1>Penalty Shootout</h1>
-  <p class="sub">Challenge a friend. Pick how many penalties each. Who handles the pressure?</p>
+  <p class="sub">Challenge a friend. Pick how many penalties each. Rematch as many times as you like.</p>
 
   <section class="panel" id="setup">
     <h2>Start a game</h2>
@@ -87,24 +100,54 @@ footer{text-align:center;color:#829188;font-size:12px;margin-top:18px}
     </div>
     <div class="roundinfo" id="roundInfo"></div>
     <div class="field" id="field">
-      <div class="goal"><div class="net" id="net"></div></div>
+      <svg class="bg" id="pitchSvg" viewBox="0 0 700 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <svg class="crowd" id="crowd" viewBox="0 0 700 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="goal" id="goal"><div class="net" id="net"></div></div>
       <div class="ripple" id="ripple"></div>
       <div class="keeper" id="keeper">
-        <svg viewBox="0 0 60 80" width="54" height="72" aria-hidden="true">
-          <g stroke-linecap="round">
-            <line x1="23" y1="48" x2="22" y2="72" stroke="#1b2b24" stroke-width="8"/>
-            <line x1="37" y1="48" x2="38" y2="72" stroke="#1b2b24" stroke-width="8"/>
-            <line x1="19" y1="30" x2="8" y2="14" stroke="#f5c518" stroke-width="7"/>
-            <line x1="41" y1="30" x2="52" y2="14" stroke="#f5c518" stroke-width="7"/>
+        <svg viewBox="0 0 66 90" width="66" height="90" aria-hidden="true">
+          <ellipse cx="33" cy="88" rx="22" ry="2.6" fill="#00000050"/>
+          <rect x="21" y="62" width="10" height="21" rx="3" fill="#f4f4f4"/><rect x="35" y="62" width="10" height="21" rx="3" fill="#f4f4f4"/>
+          <rect x="21" y="70" width="10" height="3" style="fill:var(--shirt)"/><rect x="35" y="70" width="10" height="3" style="fill:var(--shirt)"/>
+          <ellipse cx="24" cy="85" rx="9.5" ry="4.2" fill="#14201a"/><path d="M16 84.5h16" stroke="#b7f36b" stroke-width="1.8"/>
+          <ellipse cx="42" cy="85" rx="9.5" ry="4.2" fill="#14201a"/><path d="M34 84.5h16" stroke="#b7f36b" stroke-width="1.8"/>
+          <rect x="17" y="50" width="32" height="16" rx="5" fill="#1a1f24"/>
+          <g stroke-linecap="round" fill="none">
+            <line x1="19" y1="31" x2="6" y2="15" stroke-width="9" style="stroke:var(--shirt)"/>
+            <line x1="47" y1="31" x2="60" y2="15" stroke-width="9" style="stroke:var(--shirt)"/>
           </g>
-          <circle cx="7" cy="12" r="6.5" fill="#ff7a3d"/><circle cx="53" cy="12" r="6.5" fill="#ff7a3d"/>
-          <rect x="17" y="24" width="26" height="28" rx="8" fill="#f5c518"/>
-          <circle cx="30" cy="15" r="9" fill="#f1c9a5"/>
+          <circle cx="5" cy="12" r="6.5" fill="#b7f36b" stroke="#3b5a12" stroke-width="1"/><circle cx="61" cy="12" r="6.5" fill="#b7f36b" stroke="#3b5a12" stroke-width="1"/>
+          <rect x="16" y="26" width="34" height="29" rx="9" style="fill:var(--shirt)"/>
+          <text id="kName" x="33" y="39" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff" font-family="system-ui,Arial,sans-serif">PLAYER</text>
+          <text id="kNum" x="33" y="50" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family="system-ui,Arial,sans-serif">1</text>
+          <rect x="29" y="21" width="8" height="7" fill="#f1c9a5"/>
+          <circle cx="33" cy="15" r="9" fill="#f1c9a5"/>
+          <path d="M24 14a9 9 0 0 1 18 0c-3-3-6-4-9-4s-6 1-9 4z" fill="#2a1c12"/>
+          <circle cx="29.5" cy="16" r="1" fill="#2a1c12"/><circle cx="36.5" cy="16" r="1" fill="#2a1c12"/>
         </svg>
       </div>
-      <div class="spot"></div>
+      <div class="shooter" id="shooter">
+        <svg viewBox="0 0 80 112" width="80" height="112" aria-hidden="true">
+          <ellipse cx="40" cy="110" rx="30" ry="3" fill="#00000050"/>
+          <rect x="24" y="80" width="11" height="25" rx="3" fill="#f4f4f4"/>
+          <ellipse cx="29" cy="107" rx="10.5" ry="4.6" fill="#14201a"/><path d="M20 106.5h18" stroke="#b7f36b" stroke-width="2"/>
+          <g id="kickLeg" style="transform-origin:51px 82px">
+            <rect x="45" y="80" width="11" height="25" rx="3" fill="#f4f4f4"/>
+            <ellipse cx="51" cy="107" rx="10.5" ry="4.6" fill="#14201a"/><path d="M42 106.5h18" stroke="#b7f36b" stroke-width="2"/>
+          </g>
+          <rect x="19" y="62" width="42" height="24" rx="7" fill="#ffffff"/><path d="M40 70v16" stroke="#d5dcd7" stroke-width="1.2"/>
+          <line x1="14" y1="46" x2="13" y2="64" stroke-width="7" stroke-linecap="round" stroke="#f1c9a5"/>
+          <line x1="66" y1="46" x2="67" y2="64" stroke-width="7" stroke-linecap="round" stroke="#f1c9a5"/>
+          <rect x="17" y="28" width="46" height="42" rx="11" style="fill:var(--shirt)"/>
+          <rect x="8" y="30" width="13" height="18" rx="5" style="fill:var(--shirt)"/><rect x="59" y="30" width="13" height="18" rx="5" style="fill:var(--shirt)"/>
+          <text id="sName" x="40" y="45" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="system-ui,Arial,sans-serif">PLAYER</text>
+          <text id="sNum" x="40" y="63" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" font-family="system-ui,Arial,sans-serif">10</text>
+          <rect x="35" y="21" width="10" height="9" fill="#e9bb94"/>
+          <circle cx="40" cy="14" r="11" fill="#e9bb94"/>
+          <path d="M28.5 14a11.5 11.5 0 0 1 23 0v4a11.5 12 0 0 1-23 0z" fill="#2a1c12"/>
+        </svg>
+      </div>
       <div class="ball" id="ball">⚽</div>
-      <div class="fieldline"></div><div class="fieldlabel">PENALTY AREA</div>
       <div class="banner" id="banner"></div>
     </div>
     <div class="message" id="message">Waiting for your friend…</div>
@@ -112,9 +155,9 @@ footer{text-align:center;color:#829188;font-size:12px;margin-top:18px}
     <div class="choices hidden" id="choices">
       <button data-dir="left">↖ Left</button><button data-dir="center">↑ Center</button><button data-dir="right">Right ↗</button>
     </div>
+    <button class="primary hidden" id="againBtn" style="width:100%;margin-top:12px">🔁 Play again</button>
     <div class="gamebar">
       <div class="pen" id="roundsGameWrap"><span>Penalties</span><select id="roundsGame"><option value="3">3</option><option value="5">5</option><option value="7">7</option><option value="10">10</option></select></div>
-      <button class="secondary" id="newGameBtn" disabled>New shootout</button>
       <button class="dark" id="leaveBtn">Leave room</button>
     </div>
   </section>
@@ -132,11 +175,14 @@ const SUPABASE_ANON_KEY = "sb_publishable_v1CgIlnqVmDKPAu6T7JD-A_E4wga0Jg";
 const $ = id => document.getElementById(id);
 let sb = null, channel = null, room = "", playerIndex = -1, myName = "Player";
 let state = null, isHost = false, presenceCount = 0, channelReady = false;
-let animKey = "", endKey = "", impactDone = false, impactTimer = null, connectTimer = null;
+let animKey = "", endKey = "", impactDone = false, connectTimer = null, timers = [];
 const dirs = ["left","center","right"];
 const labels = {left:"LEFT",center:"CENTER",right:"RIGHT"};
-const xPct = {left:28,center:50,right:72};
-const ball = $("ball"), keeperEl = $("keeper"), net = $("net"), field = $("field"), banner = $("banner"), ripple = $("ripple");
+const COLORS = ["#e5483f","#2f73e6"];      // shirt colour of player 1 / player 2
+const NUMBERS = ["10","7"];
+const ball = $("ball"), keeperEl = $("keeper"), shooterEl = $("shooter"), net = $("net"), field = $("field"), banner = $("banner"), ripple = $("ripple"), crowd = $("crowd"), goalEl = $("goal");
+const H = 360;                                // pitch height in px (matches CSS)
+const BALL_CENTER_Y = H - 62 - 16;            // ball sits on the penalty spot
 
 /* ---------- sound (tiny synthesized effects, no files needed) ---------- */
 let audioCtx = null, muted = false;
@@ -160,33 +206,101 @@ function tone(f1,f2,dur,gain,delay){
 function sound(kind){
   try{
     if(kind==="kick"){noise(.12,500,.8);tone(170,60,.14,.5);}
-    else if(kind==="goal"){noise(1.3,1600,.3,"bandpass");tone(523,523,.18,.25,0);tone(659,659,.18,.25,.12);tone(784,784,.35,.25,.24);}
-    else if(kind==="save"){noise(.15,700,.6);tone(130,70,.16,.4);}
+    else if(kind==="goal"){noise(1.6,1600,.35,"bandpass");tone(523,523,.18,.25,0);tone(659,659,.18,.25,.12);tone(784,784,.35,.25,.24);}
+    else if(kind==="save"){noise(.15,700,.6);tone(130,70,.16,.4);noise(.9,900,.12,"bandpass");}
     else if(kind==="win"){tone(523,523,.2,.3,0);tone(659,659,.2,.3,.18);tone(784,784,.2,.3,.36);tone(1047,1047,.5,.3,.54);}
   }catch(e){}
 }
 $("muteBtn").onclick=()=>{muted=!muted;$("muteBtn").textContent=muted?"🔇":"🔊";ac();};
+
+/* ---------- pitch + crowd artwork (drawn once) ---------- */
+let seed=11;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;}
+function buildPitch(){
+  let stripes="",y=84,h=7,i=0;
+  while(y<H){stripes+='<rect x="0" y="'+y.toFixed(1)+'" width="700" height="'+(h+.6).toFixed(1)+'" fill="'+(i%2?"#1a8450":"#209658")+'"/>';y+=h;h*=1.17;i++;}
+  $("pitchSvg").innerHTML=
+   '<defs>'+
+   '<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 .03  0 0 0 0 .2  0 0 0 0 .09  1.2 0 0 0 -.42"/></filter>'+
+   '<radialGradient id="vig" cx=".5" cy=".62" r=".78"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient>'+
+   '<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05301f" stop-opacity=".6"/><stop offset=".4" stop-color="#05301f" stop-opacity="0"/></linearGradient>'+
+   '<radialGradient id="wear"><stop offset="0" stop-color="#c2ad63" stop-opacity=".5"/><stop offset="1" stop-color="#c2ad63" stop-opacity="0"/></radialGradient>'+
+   '</defs>'+
+   '<rect width="700" height="360" fill="#1d8f55"/>'+stripes+
+   '<rect y="84" width="700" height="276" filter="url(#grain)" opacity=".55"/>'+
+   '<ellipse cx="350" cy="298" rx="52" ry="15" fill="url(#wear)"/>'+
+   '<ellipse cx="350" cy="176" rx="170" ry="20" fill="url(#wear)" opacity=".8"/>'+
+   '<rect y="84" width="700" height="276" fill="url(#fade)"/>'+
+   '<g stroke="#fff" stroke-opacity=".9" stroke-width="2.4" fill="none" stroke-linejoin="round">'+
+   '<line x1="0" y1="164" x2="700" y2="164"/>'+
+   '<path d="M150 164L116 214H584L550 164"/>'+
+   '</g>'+
+   '<ellipse cx="350" cy="298" rx="6.5" ry="2.8" fill="#fff" fill-opacity=".95"/>'+
+   '<rect y="84" width="700" height="276" fill="url(#vig)"/>';
+}
+function buildCrowd(){
+  const skin=["#f1c9a5","#d9a577","#a86e47","#7a4a2c","#f6d7b8"];
+  const shirts=[COLORS[0],COLORS[0],COLORS[0],COLORS[1],COLORS[1],COLORS[1],"#ffffff","#f5c518","#222831"];
+  let svg='<defs><linearGradient id="stand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1318"/><stop offset="1" stop-color="#26343d"/></linearGradient></defs><rect width="700" height="64" fill="url(#stand)"/>';
+  for(let r=0;r<4;r++){
+    const y=13+r*13;
+    svg+='<g class="crow" style="animation-delay:'+(r*.35).toFixed(2)+'s;opacity:'+(.72+r*.09).toFixed(2)+'">';
+    for(let x=6+rnd()*6;x<710;x+=15+rnd()*3){
+      const c=shirts[Math.floor(rnd()*shirts.length)],sk=skin[Math.floor(rnd()*skin.length)];
+      svg+='<g class="fan" style="animation-delay:'+(rnd()*.45).toFixed(2)+'s">'+
+        '<path class="arms" d="M'+(x-5)+' '+(y+9)+'L'+(x-8.5)+' '+(y-4)+'M'+(x+5)+' '+(y+9)+'L'+(x+8.5)+' '+(y-4)+'" stroke="'+c+'" stroke-width="2.8" stroke-linecap="round" fill="none"/>'+
+        '<rect x="'+(x-6)+'" y="'+(y+4)+'" width="12" height="11" rx="5" fill="'+c+'"/>'+
+        '<circle cx="'+x.toFixed(1)+'" cy="'+y+'" r="5.2" fill="'+sk+'"/></g>';
+    }
+    svg+='</g>';
+  }
+  // advertising boards along the touchline
+  const ads=[["FRIENDS ARCADE","#0d5a3a"],["PENALTY CUP","#b3261e"],["PLAY ON","#1b4fa8"],["FRIENDS ARCADE","#0d5a3a"],["GOAL!","#b8860b"]];
+  svg+='<rect y="62" width="700" height="22" fill="#0a1a12"/>';
+  ads.forEach((a,i)=>{svg+='<rect x="'+(i*140+2)+'" y="64" width="136" height="18" rx="2" fill="'+a[1]+'"/><text x="'+(i*140+70)+'" y="77" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" letter-spacing="1.5" font-family="system-ui,Arial,sans-serif">'+a[0]+'</text>';});
+  crowd.innerHTML=svg;
+}
+function cheerCrowd(){crowd.classList.remove("cheer");void crowd.getBoundingClientRect();crowd.classList.add("cheer");later(()=>crowd.classList.remove("cheer"),2300);}
+buildPitch();buildCrowd();
 
 /* ---------- helpers ---------- */
 function configured(){return SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("YOUR_");}
 function setSetup(msg){$("setupStatus").textContent=msg;}
 function setConn(msg){$("connectionStatus").textContent=msg;}
 function randomCode(){return Math.random().toString(36).slice(2,8).toUpperCase();}
-function freshState(names,rounds){return {names, rounds:rounds||5, scores:[0,0], history:[[],[]], turn:0, phase:"shoot", shot:null, dive:null, result:null, finished:false};}
+function freshState(names,rounds,first){return {names, rounds:rounds||5, first:first||0, scores:[0,0], history:[[],[]], turn:0, phase:"shoot", shot:null, dive:null, result:null, finished:false};}
+function shooterOf(s){return (s.turn+(s.first||0))%2;}
 function send(type,payload={}){if(channel) channel.send({type:"broadcast",event:type,payload});}
 function publish(){if(isHost && state) send("state",{state});}
 function resultKey(){return state.turn+":"+state.history[0].length+":"+state.history[1].length;}
 function roundText(round){return round>state.rounds?"Sudden death — extra round "+(round-state.rounds)+".":"Round "+round+" of "+state.rounds+".";}
+function later(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t;}
 
 /* Standard shootout rules: stop early when one side can't be caught; sudden death after a tie. */
 function shouldFinish(s){
-  const t=s.turn,n=s.rounds,sc=s.scores;
+  const t=s.turn,n=s.rounds,f=s.first||0;
+  const sc=[s.scores[f],s.scores[1-f]];   // in shooting order
   if(t<2*n){
-    const taken0=Math.ceil(t/2),taken1=Math.floor(t/2);
-    const rem0=Math.max(0,n-taken0),rem1=Math.max(0,n-taken1);
-    return sc[0]>sc[1]+rem1 || sc[1]>sc[0]+rem0;
+    const a=Math.ceil(t/2),b=Math.floor(t/2);
+    const ra=Math.max(0,n-a),rb=Math.max(0,n-b);
+    return sc[0]>sc[1]+rb || sc[1]>sc[0]+ra;
   }
   return t%2===0 && sc[0]!==sc[1];
+}
+
+/* ---------- kits: shirt shows the player's own name ---------- */
+function fitText(el,name,maxW,fs){
+  el.textContent=name;el.setAttribute("font-size",fs);
+  const est=[...name].length*fs*.62;
+  if(est>maxW){el.setAttribute("textLength",maxW);el.setAttribute("lengthAdjust","spacingAndGlyphs");}
+  else el.removeAttribute("textLength");
+}
+function kitName(i){const n=((state&&state.names[i])||"Player").trim();return [...n].slice(0,9).join("").toUpperCase();}
+function updateKits(){
+  if(!state)return;
+  const sh=shooterOf(state),kp=1-sh;
+  shooterEl.style.setProperty("--shirt",COLORS[sh]);keeperEl.style.setProperty("--shirt",COLORS[kp]);
+  fitText($("sName"),kitName(sh),38,9);$("sNum").textContent=NUMBERS[sh];
+  fitText($("kName"),kitName(kp),28,7.5);$("kNum").textContent=NUMBERS[kp];
 }
 
 /* ---------- presence / connection ---------- */
@@ -242,7 +356,7 @@ async function connect(code,host){
       $("setup").classList.add("hidden");$("game").classList.remove("hidden");
       $("roomCode").textContent=room;
       $("roundsGameWrap").classList.toggle("hidden",!host);
-      if(host){ state=freshState([myName,"Waiting…"],startRounds); publish();render(); }
+      if(host){ state=freshState([myName,"Waiting…"],startRounds,0); publish();render(); }
       else { setConn("Joined room. Waiting for game state…"); send("hello",{name:myName}); }
       try{await channel.track({name:myName,playerIndex,joinedAt:Date.now()});}catch(e){console.error("track failed",e);}
       updatePresence();
@@ -259,7 +373,7 @@ async function connect(code,host){
 /* ---------- scoreboard ---------- */
 function drawBoard(pending){
   const sc=state.scores.slice(),hist=[state.history[0].slice(),state.history[1].slice()];
-  const shooter=state.turn%2;
+  const shooter=shooterOf(state);
   // While the ball is still flying, show the board as it was before this shot.
   if(pending && state.shot && state.dive){ if(state.shot!==state.dive)sc[shooter]--; hist[shooter].pop(); }
   $("name0").textContent=state.names[0]||"Player 1";
@@ -280,11 +394,11 @@ function drawBoard(pending){
 
 /* ---------- scene / animations ---------- */
 function resetScene(){
-  clearTimeout(impactTimer);
+  timers.forEach(clearTimeout);timers=[];
   const wasPlaying=animKey!=="";
   animKey="";impactDone=false;
   [ball,keeperEl].forEach(e=>{if(e.getAnimations)e.getAnimations().forEach(a=>a.cancel());});
-  keeperEl.classList.remove("diving");
+  keeperEl.classList.remove("diving");shooterEl.classList.remove("kick");ball.style.zIndex="";
   net.classList.remove("shake");field.classList.remove("shake");banner.className="banner";
   if(wasPlaying&&ball.animate)ball.animate([{opacity:0},{opacity:1}],{duration:250});
 }
@@ -299,37 +413,41 @@ function confetti(x,y){
     an.onfinish=()=>p.remove();
   }
 }
+const KICK_AT=300;                 // ms into the run-up when the boot meets the ball
 function playResult(shooter,keeper,round){
   animKey=resultKey();impactDone=false;
-  const key=animKey,w=field.clientWidth,h=field.clientHeight;
+  const key=animKey,w=field.clientWidth;
   const shot=state.shot,dive=state.dive,goal=shot!==dive;
-  const dx=(xPct[shot]-50)/100*w;
-  const ty=shot==="center"?66:50;                 // height of the strike inside the goal
-  const dy=ty-(h-43-21);                           // ball travel from the spot up to the goal
-  const kdx=(xPct[dive]-50)/100*w;
+  const gw=goalEl.offsetWidth;
+  const aim=d=>d==="left"?-.33*gw:d==="right"?.33*gw:0;   // just inside the posts
+  const dx=aim(shot),kdx=aim(dive);
+  const ty=shot==="center"?124:100;                       // height of the strike inside the goal
+  const dy=ty-BALL_CENTER_Y;
   const side=shot==="left"?-1:shot==="right"?1:0;
+  const FLIGHT=950,IMPACT=KICK_AT+.66*FLIGHT;
   $("message").textContent="…";
   $("instruction").textContent=state.names[shooter]+" runs up…";
   $("choices").classList.add("hidden");
-  sound("kick");
+  retrigger(shooterEl,"kick");
+  later(()=>sound("kick"),KICK_AT);
   if(ball.animate){
     const endBall=goal
-      ?"translate(calc(-50% + "+dx+"px), "+(dy+26)+"px) scale(.5) rotate(900deg)"               // drops into the net
-      :"translate(calc(-50% + "+(dx+side*80)+"px), "+(dy+100)+"px) scale(.85) rotate(-520deg)";  // parried back out
+      ?"translate(calc(-50% + "+dx+"px), "+(dy+26)+"px) scale(.45) rotate(900deg)"
+      :"translate(calc(-50% + "+(dx+side*80)+"px), "+(dy+120)+"px) scale(.8) rotate(-520deg)";
     ball.animate([
       {transform:"translate(-50%,0) scale(1) rotate(0deg)",offset:0,easing:"ease-out"},
-      {transform:"translate(calc(-50% + "+dx*.55+"px), "+(dy*.6-16)+"px) scale(.8) rotate(300deg)",offset:.35,easing:"linear"},
-      {transform:"translate(calc(-50% + "+dx+"px), "+dy+"px) scale(.58) rotate(720deg)",offset:.66,easing:goal?"ease-in":"ease-out"},
+      {transform:"translate(calc(-50% + "+dx*.55+"px), "+(dy*.62-18)+"px) scale(.78) rotate(300deg)",offset:.35,easing:"linear"},
+      {transform:"translate(calc(-50% + "+dx+"px), "+dy+"px) scale(.52) rotate(720deg)",offset:.66,easing:goal?"ease-in":"ease-out"},
       {transform:endBall,offset:1}
-    ],{duration:950,fill:"forwards"});
+    ],{duration:FLIGHT,delay:KICK_AT,fill:"both"});
   }
   keeperEl.classList.add("diving");
   if(keeperEl.animate){
     const rot=dive==="left"?-72:dive==="right"?72:0;
-    const kend=dive==="center"?"translate(calc(-50% + 0px), -16px) scale(1.12)":"translate(calc(-50% + "+kdx+"px), 6px) rotate("+rot+"deg)";
-    keeperEl.animate([{transform:"translate(-50%,0) rotate(0deg)"},{transform:kend}],{duration:480,delay:140,easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"});
+    const kend=dive==="center"?"translate(calc(-50% + 0px), -20px) scale(1.12)":"translate(calc(-50% + "+kdx+"px), -8px) rotate("+rot+"deg)";
+    keeperEl.animate([{transform:"translate(-50%,0) rotate(0deg)"},{transform:kend}],{duration:480,delay:KICK_AT+110,easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"});
   }
-  impactTimer=setTimeout(()=>{
+  later(()=>{
     if(!state||animKey!==key)return;
     impactDone=true;drawBoard(false);
     $("message").textContent=goal?"GOAL! ⚽":"SAVED! 🧤";
@@ -337,23 +455,24 @@ function playResult(shooter,keeper,round){
     banner.textContent=goal?"GOAL!":"SAVED!";
     banner.className="banner "+(goal?"goal":"save");void banner.offsetWidth;banner.classList.add("show");
     if(goal){
-      const gr=document.querySelector(".goal").getBoundingClientRect();
-      const hitX=field.getBoundingClientRect().left+w*xPct[shot]/100;
-      net.style.transformOrigin=Math.max(0,Math.min(100,(hitX-gr.left)/gr.width*100))+"% 50%";
+      ball.style.zIndex="1";                               // ball now sits behind the net
+      net.style.transformOrigin=Math.max(0,Math.min(100,(dx+gw/2)/gw*100))+"% 50%";
       retrigger(net,"shake");
-      ripple.style.left=xPct[shot]+"%";ripple.style.top=ty+"px";retrigger(ripple,"go");
+      ripple.style.left=(w/2+dx)+"px";ripple.style.top=ty+"px";retrigger(ripple,"go");
       retrigger(field,"shake");
-      if(field.animate)confetti(w*xPct[shot]/100,ty);
+      if(field.animate)confetti(w/2+dx,ty);
+      cheerCrowd();
       sound("goal");
       if(navigator.vibrate)try{navigator.vibrate([60,40,90]);}catch(e){}
     } else { sound("save"); if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){} }
-  },627);
-  if(isHost)setTimeout(()=>{if(state && state.phase==="result" && resultKey()===key)advance();},3200);
+  },IMPACT);
+  if(isHost)setTimeout(()=>{if(state && state.phase==="result" && resultKey()===key)advance();},3600);
 }
 
 /* ---------- render ---------- */
 function render(){
   if(!state)return;
+  updateKits();
   const inResult=state.phase==="result" && !state.finished;
   const key=inResult?resultKey():"";
   drawBoard(inResult && !(key===animKey && impactDone));
@@ -363,8 +482,11 @@ function render(){
   else if(round>state.rounds){info.textContent="Sudden death ⚡ extra round "+(round-state.rounds);info.className="roundinfo sudden";}
   else{info.textContent="Round "+round+" of "+state.rounds;info.className="roundinfo";}
   const canEdit=isHost && (state.finished || (state.turn===0 && state.phase==="shoot"));
-  $("roundsGame").value=String(state.rounds);$("roundsGame").disabled=!canEdit;
-  $("newGameBtn").disabled=!(isHost && state.finished);
+  if(!state.finished)$("roundsGame").value=String(state.rounds);
+  $("roundsGame").disabled=!canEdit;
+  const again=$("againBtn");
+  again.classList.toggle("hidden",!state.finished);
+  if(!state.finished){again.disabled=false;again.textContent="🔁 Play again";}
   if(!inResult){
     resetScene();
     $("choices").classList.add("hidden");
@@ -372,11 +494,12 @@ function render(){
   if(state.finished){
     const win=state.scores[0]===state.scores[1]?null:(state.scores[0]>state.scores[1]?0:1);
     $("message").textContent=win===null?"It's a draw! 🤝":state.names[win]+" wins! 🏆";
-    $("instruction").textContent="Final score: "+state.scores[0]+" - "+state.scores[1]+". Host can start another shootout.";
-    if(win!==null && endKey!==room+":"+state.turn+":"+state.scores.join("-")){endKey=room+":"+state.turn+":"+state.scores.join("-");sound("win");}
+    $("instruction").textContent="Final score: "+state.scores[0]+" - "+state.scores[1]+". Same room — tap Play again for a rematch.";
+    const ek=room+":"+state.turn+":"+state.scores.join("-");
+    if(win!==null && endKey!==ek){endKey=ek;sound("win");cheerCrowd();}
     return;
   }
-  const shooter=state.turn%2, keeper=1-shooter, mine=playerIndex;
+  const shooter=shooterOf(state), keeper=1-shooter, mine=playerIndex;
   if(state.phase==="shoot"){
     $("message").textContent=state.names[shooter]+"'s turn to shoot";
     $("instruction").textContent=mine===shooter?"Choose where to shoot (the goalkeeper will dive).":"Waiting for "+state.names[shooter]+" to choose a shot…";
@@ -405,8 +528,10 @@ function submitChoice(kind,dir){
   $("instruction").textContent="Choice submitted. Waiting for the other player…";
 }
 function handleAction(a){
-  if(!state || state.finished || !dirs.includes(a.dir))return;
-  const shooter=state.turn%2, keeper=1-shooter;
+  if(!state)return;
+  if(a.kind==="rematch"){ if(state.finished)restart(parseInt($("roundsGame").value,10)||state.rounds,true); return; }
+  if(state.finished || !dirs.includes(a.dir))return;
+  const shooter=shooterOf(state), keeper=1-shooter;
   if(a.kind==="shot" && state.phase==="shoot" && a.playerIndex===shooter){
     state.shot=a.dir;state.phase="dive";
   } else if(a.kind==="dive" && state.phase==="dive" && a.playerIndex===keeper){
@@ -424,9 +549,11 @@ function advance(){
   if(shouldFinish(state))state.finished=true;
   publish();render();
 }
-function restart(rounds){
+/* swap=true → rematch: the other player shoots first this time */
+function restart(rounds,swap){
   if(!isHost||!state)return;
-  state=freshState([myName,state.names[1]||"Friend"],rounds||state.rounds);
+  const first=swap?1-(state.first||0):(state.first||0);
+  state=freshState([myName,state.names[1]||"Friend"],rounds||state.rounds,first);
   publish();render();
 }
 
@@ -437,10 +564,14 @@ $("copyBtn").onclick=async()=>{
   const link=location.origin+location.pathname+"?room="+room;
   try{await navigator.clipboard.writeText(link);$("copyBtn").textContent="Copied!";}catch(e){prompt("Copy this invite link:",link);}
 };
-$("newGameBtn").onclick=()=>{if(!isHost)return;restart(parseInt($("roundsGame").value,10));};
+$("againBtn").onclick=()=>{
+  if(!state||!state.finished)return;
+  ac();
+  if(isHost){restart(parseInt($("roundsGame").value,10)||state.rounds,true);}
+  else{send("action",{kind:"rematch",playerIndex});$("againBtn").disabled=true;$("againBtn").textContent="Rematch requested…";}
+};
 $("roundsGame").onchange=()=>{
-  if(isHost && state && (state.finished || (state.turn===0 && state.phase==="shoot")))restart(parseInt($("roundsGame").value,10));
-  else if(state)$("roundsGame").value=String(state.rounds);
+  if(isHost && state && state.turn===0 && state.phase==="shoot" && !state.finished)restart(parseInt($("roundsGame").value,10),false);
 };
 $("leaveBtn").onclick=async()=>{
   if(channel&&sb)await sb.removeChannel(channel);
