@@ -79,7 +79,7 @@ const SUPABASE_URL = "https://vtagxeegsoxofmmuaiay.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_v1CgIlnqVmDKPAu6T7JD-A_E4wga0Jg";
 
 const $ = id => document.getElementById(id);
-let supabase = null, channel = null, room = "", playerIndex = -1, myName = "Player";
+let sb = null, channel = null, room = "", playerIndex = -1, myName = "Player";
 let state = null, isHost = false, presenceCount = 0, channelReady = false;
 const dirs = ["left","center","right"];
 const labels = {left:"LEFT",center:"CENTER",right:"RIGHT"};
@@ -110,10 +110,11 @@ function updatePresence(){
 async function connect(code,host){
   if(!configured()){setSetup("First add your Supabase URL and anon key in index.html. See README.md.");return;}
   if(!window.supabase){setSetup("Could not load the realtime library. Check your internet connection.");return;}
+  setSetup("Connecting to room… ⏳");
   room=code;isHost=host;myName=$("name").value.trim()||"Player";
   playerIndex=host?0:1;
-  supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-  channel=supabase.channel("penalty-room-"+room,{config:{broadcast:{self:false,ack:true},presence:{key:(host?"host-":"guest-")+Math.random().toString(36).slice(2)}}});
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  channel=sb.channel("penalty-room-"+room,{config:{broadcast:{self:false,ack:true},presence:{key:(host?"host-":"guest-")+Math.random().toString(36).slice(2)}}});
   channel.on("broadcast",{event:"state"},({payload})=>{
     if(!isHost && payload && payload.state){state=payload.state;render();}
   });
@@ -121,10 +122,12 @@ async function connect(code,host){
     if(!isHost || !payload)return;
     handleAction(payload);
   });
+  channel.on("broadcast",{event:"hello"},()=>{ if(isHost && state) publish(); });
   channel.on("presence",{event:"sync"},()=>updatePresence());
   channel.on("presence",{event:"join"},()=>updatePresence());
   channel.on("presence",{event:"leave"},()=>updatePresence());
-  channel.subscribe(async status=>{
+  channel.subscribe(async (status,err)=>{
+    console.log("Realtime status:",status,err||"");
     if(status==="SUBSCRIBED"){
       channelReady=true;
       await channel.track({name:myName,playerIndex,joinedAt:Date.now()});
@@ -139,7 +142,7 @@ async function connect(code,host){
       }
       updatePresence();
     } else if(status==="CHANNEL_ERROR" || status==="TIMED_OUT"){
-      setSetup("Could not connect. Check your Supabase settings and try again.");
+      setSetup("Could not connect: "+((err&&err.message)||status)+". Check Supabase settings.");
     }
   });
 }
@@ -176,7 +179,7 @@ function render(){
     $("ball").style.bottom="170px";
     $("message").textContent=goal?"GOAL! ⚽":"SAVED! 🧤";
     $("instruction").textContent=state.names[shooter]+" shot "+labels[state.shot]+". "+state.names[keeper]+" dived "+labels[state.dive]+". Round "+round+" of 5.";
-    if(isHost)setTimeout(()=>{if(state && state.phase==="result")advance();},2200);
+    if(isHost && !window._adv){window._adv=true;setTimeout(()=>{window._adv=false;if(state && state.phase==="result")advance();},2200);}
   }
 }
 function showChoices(kind){
@@ -218,7 +221,7 @@ $("copyBtn").onclick=async()=>{
   try{await navigator.clipboard.writeText(link);$("copyBtn").textContent="Copied!";}catch(e){prompt("Copy this invite link:",link);}
 };
 $("newGameBtn").onclick=()=>{if(!isHost)return;state=freshState([myName,state.names[1]||"Friend"]);publish();render();};
-$("leaveBtn").onclick=async()=>{if(channel)await supabase.removeChannel(channel);channel=null;state=null;room="";playerIndex=-1;$("game").classList.add("hidden");$("setup").classList.remove("hidden");setSetup("You left the room.");};
+$("leaveBtn").onclick=async()=>{if(channel)await sb.removeChannel(channel);channel=null;state=null;room="";playerIndex=-1;$("game").classList.add("hidden");$("setup").classList.remove("hidden");setSetup("You left the room.");};
 const params=new URLSearchParams(location.search);
 if(params.get("room"))$("roomInput").value=params.get("room").toUpperCase();
 </script>
