@@ -175,6 +175,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_v1CgIlnqVmDKPAu6T7JD-A_E4wga0Jg";
 const $ = id => document.getElementById(id);
 let sb = null, channel = null, room = "", playerIndex = -1, myName = "Player";
 let state = null, isHost = false, presenceCount = 0, channelReady = false;
+let clientId = "", reconnectAttempts = 0, reconnectTimer = null, manualLeave = false, actionPending = false;
 let animKey = "", endKey = "", impactDone = false, connectTimer = null, timers = [];
 const dirs = ["left","center","right"];
 const labels = {left:"LEFT",center:"CENTER",right:"RIGHT"};
@@ -266,11 +267,22 @@ buildPitch();buildCrowd();
 function configured(){return SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("YOUR_");}
 function setSetup(msg){$("setupStatus").textContent=msg;}
 function setConn(msg){$("connectionStatus").textContent=msg;}
-function randomCode(){return Math.random().toString(36).slice(2,8).toUpperCase();}
+function randomCode(){
+  const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",bytes=new Uint8Array(6);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);else for(let i=0;i<6;i++)bytes[i]=Math.floor(Math.random()*256);
+  return Array.from(bytes,b=>alphabet[b%alphabet.length]).join("");
+}
+function savedStateKey(code){return "penalty-shootout-room-"+code;}
+function saveHostState(){if(!isHost||!state||!room)return;try{localStorage.setItem(savedStateKey(room),JSON.stringify(state));}catch(e){console.warn("Could not save room state",e);}}
+function loadHostState(code){try{const raw=localStorage.getItem(savedStateKey(code));if(!raw)return null;const saved=JSON.parse(raw);return saved&&Array.isArray(saved.scores)&&Array.isArray(saved.history)?saved:null;}catch(e){return null;}}
 function freshState(names,rounds,first){return {names, rounds:rounds||5, first:first||0, scores:[0,0], history:[[],[]], turn:0, phase:"shoot", shot:null, dive:null, result:null, finished:false};}
 function shooterOf(s){return (s.turn+(s.first||0))%2;}
-function send(type,payload={}){if(channel) channel.send({type:"broadcast",event:type,payload});}
-function publish(){if(isHost && state) send("state",{state});}
+async function send(type,payload={}){
+  if(!channel||!channelReady)return {ok:false,status:"not-connected"};
+  try{const status=await channel.send({type:"broadcast",event:type,payload});return {ok:status==="ok",status};}
+  catch(error){console.error("Broadcast failed:",error);return {ok:false,status:"error",error};}
+}
+function publish(){if(isHost&&state){saveHostState();send("state",{state});}}
 function resultKey(){return state.turn+":"+state.history[0].length+":"+state.history[1].length;}
 function roundText(round){return round>state.rounds?"Sudden death — extra round "+(round-state.rounds)+".":"Round "+round+" of "+state.rounds+".";}
 function later(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t;}
@@ -306,70 +318,82 @@ function updateKits(){
 /* ---------- presence / connection ---------- */
 function updatePresence(){
   if(!channel)return;
-  const pres=channel.presenceState();
-  const entries=Object.values(pres).flat();
+  const entries=Object.values(channel.presenceState()).flat();
   presenceCount=entries.length;
+  const guests=entries.filter(x=>x.playerIndex===1);
   if(isHost){
-    if(presenceCount>=2 && state && state.names[1]==="Waiting…"){
-      const guest=entries.find(x=>x.playerIndex===1);
-      if(guest){state.names[1]=guest.name||"Friend";publish();render();}
+    guests.sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
+    guests.slice(1).forEach(g=>send("room-full",{clientId:g.clientId}));
+    const guest=guests[0];
+    if(guest&&state&&state.names[1]==="Waiting…"){
+      state.names[1]=guest.name||"Friend";publish();render();
     }
-    setConn(presenceCount>=2?"Friend connected":"Waiting for your friend…");
-  } else {
-    setConn(presenceCount>=2?"Connected to room":"Connected — waiting for host…");
+    setConn(guest?"Friend connected":"Waiting for your friend…");
+  }else{
+    const hostPresent=entries.some(x=>x.playerIndex===0);
+    setConn(hostPresent?"Connected to room":"Connected — waiting for host…");
   }
 }
 async function connect(code,host){
   if(!configured()){setSetup("First add your Supabase URL and anon key in index.html. See README.md.");return;}
   if(!window.supabase||!window.supabase.createClient){setSetup("Could not load the realtime library (check internet / ad-blocker).");return;}
-  ac();
-  $("createBtn").disabled=true;$("joinBtn").disabled=true;
-  setSetup("Connecting to room… ⏳");
-  room=code;isHost=host;myName=$("name").value.trim()||"Player";
-  playerIndex=host?0:1;
+  ac();manualLeave=false;clearTimeout(reconnectTimer);reconnectTimer=null;room=code;isHost=host;myName=$("name").value.trim()||"Player";playerIndex=host?0:1;
+  clientId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now();
   const startRounds=parseInt($("roundsSel").value,10)||5;
-  try{ sb=window.supabase.createClient(SUPABASE_URL.trim(),SUPABASE_ANON_KEY.trim()); }
+  $("createBtn").disabled=true;$("joinBtn").disabled=true;setSetup("Connecting to room… ⏳");
+  try{sb=window.supabase.createClient(SUPABASE_URL.trim(),SUPABASE_ANON_KEY.trim());}
   catch(e){console.error(e);setSetup("Invalid Supabase URL/key: "+e.message);$("createBtn").disabled=false;$("joinBtn").disabled=false;return;}
-  channel=sb.channel("penalty-room-"+room,{config:{broadcast:{self:false,ack:true},presence:{key:(host?"host-":"guest-")+Math.random().toString(36).slice(2)}}});
-  channel.on("broadcast",{event:"state"},({payload})=>{
-    if(!isHost && payload && payload.state){state=payload.state;render();}
-  });
-  channel.on("broadcast",{event:"action"},({payload})=>{
-    if(!isHost || !payload)return;
-    handleAction(payload);
-  });
-  channel.on("broadcast",{event:"hello"},()=>{ if(isHost && state) publish(); });
-  channel.on("presence",{event:"sync"},()=>updatePresence());
-  channel.on("presence",{event:"join"},()=>updatePresence());
-  channel.on("presence",{event:"leave"},()=>updatePresence());
-  const fail=msg=>{
-    clearTimeout(connectTimer);console.error("Realtime failure:",msg);setSetup(msg);
-    $("createBtn").disabled=false;$("joinBtn").disabled=false;
-    if(channel){try{sb.removeChannel(channel);}catch(e){}channel=null;}
-  };
-  connectTimer=setTimeout(()=>fail("Connection timed out after 12s. Check the Supabase URL/key and that Realtime is enabled."),12000);
-  channel.subscribe(async (status,err)=>{
-    console.log("Realtime status:",status,err||"");
-    if(status==="SUBSCRIBED"){
-      clearTimeout(connectTimer);channelReady=true;
+  channel=sb.channel("penalty-room-"+room,{config:{broadcast:{self:false,ack:true},presence:{key:(host?"host-":"guest-")+clientId}}});
+  channel.on("broadcast",{event:"state"},({payload})=>{if(!isHost&&payload&&payload.state){state=payload.state;actionPending=false;render();}});
+  channel.on("broadcast",{event:"action"},({payload})=>{if(isHost&&payload)handleAction(payload);});
+  channel.on("broadcast",{event:"hello"},()=>{if(isHost&&state)publish();});
+  channel.on("broadcast",{event:"room-full"},({payload})=>{
+    if(!isHost&&payload&&payload.clientId===clientId){
+      manualLeave=true;clearTimeout(connectTimer);setConn("Room is full — only one friend can join.");
+      if(channel&&sb)sb.removeChannel(channel);channel=null;channelReady=false;
+      $("game").classList.add("hidden");$("setup").classList.remove("hidden");setSetup("This room already has two players. Ask for a new room link.");
       $("createBtn").disabled=false;$("joinBtn").disabled=false;
-      $("setup").classList.add("hidden");$("game").classList.remove("hidden");
-      $("roomCode").textContent=room;
-      $("roundsGameWrap").classList.toggle("hidden",!host);
-      if(host){ state=freshState([myName,"Waiting…"],startRounds,0); publish();render(); }
-      else { setConn("Joined room. Waiting for game state…"); send("hello",{name:myName}); }
-      try{await channel.track({name:myName,playerIndex,joinedAt:Date.now()});}catch(e){console.error("track failed",e);}
-      updatePresence();
-    } else if(status==="CHANNEL_ERROR"){
-      fail("Could not connect: "+((err&&err.message)||"channel error")+". Check your Supabase URL and key.");
-    } else if(status==="TIMED_OUT"){
-      fail("Connection timed out. Check your Supabase URL and key.");
-    } else if(status==="CLOSED" && !channelReady){
-      fail("Connection closed before it opened. Check your Supabase URL and key.");
     }
   });
+  channel.on("presence",{event:"sync"},updatePresence);
+  channel.on("presence",{event:"join"},updatePresence);
+  channel.on("presence",{event:"leave"},updatePresence);
+  const fail=msg=>{
+    if(reconnectTimer)return;
+    clearTimeout(connectTimer);channelReady=false;console.error("Realtime failure:",msg);
+    if(channel&&sb){try{sb.removeChannel(channel);}catch(e){}}channel=null;
+    if(!manualLeave&&reconnectAttempts<5){
+      reconnectAttempts++;const delay=Math.min(1000*Math.pow(2,reconnectAttempts),12000);
+      setSetup(msg+" Reconnecting ("+reconnectAttempts+"/5)…");
+      clearTimeout(reconnectTimer);reconnectTimer=setTimeout(()=>connect(room,isHost),delay);
+    }else{
+      setSetup(msg+" Please check your connection and try again.");
+      $("createBtn").disabled=false;$("joinBtn").disabled=false;
+    }
+  };
+  connectTimer=setTimeout(()=>fail("Connection timed out after 12 seconds."),15000);
+  channel.subscribe(async(status,err)=>{
+    console.log("Realtime status:",status,err||"");
+    if(status==="SUBSCRIBED"){
+      clearTimeout(connectTimer);reconnectTimer=null;reconnectAttempts=0;channelReady=true;actionPending=false;
+      $("createBtn").disabled=false;$("joinBtn").disabled=false;
+      $("setup").classList.add("hidden");$("game").classList.remove("hidden");$("roomCode").textContent=room;
+      $("roundsGameWrap").classList.toggle("hidden",!host);
+      if(host){
+        if(!state)state=loadHostState(room)||freshState([myName,"Waiting…"],startRounds,0);
+        if(!state.names[0])state.names[0]=myName;
+        publish();render();
+      }else{setConn("Joining room…");}
+      try{await channel.track({name:myName,playerIndex,clientId,joinedAt:Date.now()});}
+      catch(e){console.error("Presence tracking failed",e);setConn("Connected, but player presence failed. Reconnecting…");}
+      updatePresence();
+      if(!host)await send("hello",{name:myName,clientId});
+    }else if(status==="CHANNEL_ERROR")fail("Could not connect to the realtime channel: "+((err&&err.message)||"channel error")+".");
+    else if(status==="TIMED_OUT")fail("Realtime connection timed out.");
+    else if(status==="CLOSED"&&channelReady)fail("Realtime connection closed unexpectedly.");
+    else if(status==="CLOSED"&&!channelReady)fail("Connection closed before it opened.");
+  });
 }
-
 /* ---------- scoreboard ---------- */
 function drawBoard(pending){
   const sc=state.scores.slice(),hist=[state.history[0].slice(),state.history[1].slice()];
@@ -530,22 +554,27 @@ function showChoices(kind){
     b.onclick=()=>submitChoice(kind,b.dataset.dir);
   });
 }
-function submitChoice(kind,dir){
-  if(!state || state.phase!==(kind==="shot"?"shoot":"dive"))return;
-  ac();
-  if(isHost){handleAction({kind,dir,playerIndex});}
-  else send("action",{kind,dir,playerIndex});
+async function submitChoice(kind,dir){
+  if(!state||actionPending||state.phase!==(kind==="shot"?"shoot":"dive"))return;
+  ac();actionPending=true;
   [...$("choices").querySelectorAll("button")].forEach(b=>b.disabled=true);
+  if(isHost){handleAction({kind,dir,playerIndex});actionPending=false;return;}
+  const sent=await send("action",{kind,dir,playerIndex,clientId});
+  if(!sent.ok){actionPending=false;[...$("choices").querySelectorAll("button")].forEach(b=>b.disabled=false);$("instruction").textContent="Could not send your choice. Please try again.";return;}
   $("instruction").textContent="Choice submitted. Waiting for the other player…";
 }
 function handleAction(a){
-  if(!state)return;
+  if(!isHost||!state||!a)return;
+  if(a.playerIndex===1){
+    const guestPresent=channel&&Object.values(channel.presenceState()).flat().some(p=>p.playerIndex===1&&p.clientId===a.clientId);
+    if(!guestPresent)return;
+  }
   if(a.kind==="rematch"){ if(state.finished)restart(parseInt($("roundsGame").value,10)||state.rounds,true); return; }
   if(state.finished || !dirs.includes(a.dir))return;
   const shooter=shooterOf(state), keeper=1-shooter;
-  if(a.kind==="shot" && state.phase==="shoot" && a.playerIndex===shooter){
+  if(a.kind==="shot" && state.phase==="shoot" && a.playerIndex===shooter && (a.playerIndex===0||a.playerIndex===1)){
     state.shot=a.dir;state.phase="dive";
-  } else if(a.kind==="dive" && state.phase==="dive" && a.playerIndex===keeper){
+  } else if(a.kind==="dive" && state.phase==="dive" && a.playerIndex===keeper && (a.playerIndex===0||a.playerIndex===1)){
     state.dive=a.dir;state.phase="result";
     const goal=state.shot!==state.dive;
     if(goal)state.scores[shooter]++;
@@ -579,14 +608,15 @@ $("againBtn").onclick=()=>{
   if(!state||!state.finished)return;
   ac();
   if(isHost){restart(parseInt($("roundsGame").value,10)||state.rounds,true);}
-  else{send("action",{kind:"rematch",playerIndex});$("againBtn").disabled=true;$("againBtn").textContent="Rematch requested…";}
+  else{send("action",{kind:"rematch",playerIndex,clientId}).then(r=>{if(r.ok){$("againBtn").disabled=true;$("againBtn").textContent="Rematch requested…";}else $("instruction").textContent="Could not send rematch request. Please try again.";});}
 };
 $("roundsGame").onchange=()=>{
   if(isHost && state && state.turn===0 && state.phase==="shoot" && !state.finished)restart(parseInt($("roundsGame").value,10),false);
 };
 $("leaveBtn").onclick=async()=>{
+  manualLeave=true;clearTimeout(connectTimer);clearTimeout(reconnectTimer);reconnectAttempts=0;
   if(channel&&sb)await sb.removeChannel(channel);
-  channel=null;channelReady=false;state=null;room="";playerIndex=-1;
+  channel=null;channelReady=false;state=null;room="";playerIndex=-1;actionPending=false;
   resetScene();$("copyBtn").textContent="Copy invite link";
   $("game").classList.add("hidden");$("setup").classList.remove("hidden");setSetup("You left the room.");
 };
