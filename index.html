@@ -446,6 +446,17 @@ function playResult(shooter,keeper,round){
     const rot=dive==="left"?-72:dive==="right"?72:0;
     const kend=dive==="center"?"translate(calc(-50% + 0px), -20px) scale(1.12)":"translate(calc(-50% + "+kdx+"px), -8px) rotate("+rot+"deg)";
     keeperEl.animate([{transform:"translate(-50%,0) rotate(0deg)"},{transform:kend}],{duration:480,delay:KICK_AT+110,easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"});
+    // after the shot is settled, the keeper gets back up and returns to the centre of the goal
+    const BACK_AT=IMPACT+1000,BACK_MS=650;
+    later(()=>{
+      if(!state||animKey!==key)return;
+      keeperEl.animate([{transform:kend},{transform:"translate(-50%,0) rotate(0deg) scale(1)"}],{duration:BACK_MS,easing:"ease-in-out",fill:"both"});
+      later(()=>{
+        if(animKey!==key)return;
+        if(keeperEl.getAnimations)keeperEl.getAnimations().forEach(a=>a.cancel());
+        keeperEl.classList.remove("diving");                // idle sway resumes
+      },BACK_MS+40);
+    },BACK_AT);
   }
   later(()=>{
     if(!state||animKey!==key)return;
