@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penalty Shootout</title>
+<meta name="theme-color" content="#0b6b45">
+<style>
+:root{--green:#0b6b45;--deep:#06452f;--lime:#b7f36b;--ink:#13251d;--muted:#65756d;--paper:#f5f8f4;--white:#fff;--red:#ef6461}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eaf4e9,#f7faf6);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);min-height:100vh}
+.wrap{max-width:850px;margin:auto;padding:22px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-weight:900;letter-spacing:.08em;color:var(--green);font-size:14px}.pill{font-size:12px;background:#dff3e3;color:var(--green);padding:7px 11px;border-radius:999px;font-weight:800}
+h1{font-size:clamp(30px,6vw,48px);line-height:1;margin:10px 0 8px;letter-spacing:-.04em}.sub{color:var(--muted);margin:0 0 22px}
+.panel{background:var(--white);border:1px solid #e2ebe2;border-radius:22px;padding:20px;box-shadow:0 12px 35px #163d2110;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 12px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}
+input{width:100%;border:1px solid #d6e2d7;border-radius:12px;padding:13px 14px;font:inherit;outline:none}input:focus{border-color:var(--green);box-shadow:0 0 0 3px #0b6b4518}
+button{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:800;cursor:pointer;transition:transform .12s,opacity .12s}button:active{transform:scale(.98)}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--green);color:white}.secondary{background:#eaf3eb;color:var(--deep)}.dark{background:var(--deep);color:white}
+.note{font-size:13px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.status{font-size:14px;font-weight:700;color:var(--green);min-height:22px;margin-top:10px}.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}.player{background:#f0f6ef;border-radius:16px;padding:13px}.player.active{outline:2px solid var(--green);background:#e5f5e7}.player small{display:block;color:var(--muted);font-weight:700}.score{font-size:34px;font-weight:900}.vs{font-size:12px;font-weight:900;color:#94a39a}
+.field{position:relative;overflow:hidden;border-radius:18px;min-height:290px;background:repeating-linear-gradient(0deg,#17864f 0px,#17864f 46px,#16804a 46px,#16804a 92px);border:5px solid #e8f3e7;color:white;margin:18px 0}
+.field:before{content:"";position:absolute;left:10%;right:10%;top:15px;height:115px;border:2px solid #ffffffa6;border-top:0;border-radius:0 0 90px 90px}
+.goal{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(58%,280px);height:86px;border:5px solid white;border-bottom:0;background:repeating-linear-gradient(90deg,#ffffff20 0 2px,transparent 2px 18px),repeating-linear-gradient(0deg,#ffffff20 0 2px,transparent 2px 18px);border-radius:5px 5px 0 0}
+.keeper{position:absolute;top:74px;left:50%;transform:translateX(-50%);font-size:48px;filter:drop-shadow(0 3px 2px #06452f88);transition:left .3s}
+.ball{position:absolute;left:50%;bottom:43px;transform:translateX(-50%);font-size:36px;transition:all .45s cubic-bezier(.2,.8,.2,1)}
+.fieldline{position:absolute;bottom:24px;left:10%;right:10%;border-top:2px solid #ffffffa0}.fieldlabel{position:absolute;bottom:7px;width:100%;text-align:center;font-size:11px;letter-spacing:.12em;font-weight:800;color:#ffffffc9}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.choices button{background:#edf5ed;color:var(--deep);border:1px solid #dce9dc}.choices button:hover{background:#dcefdc}
+.message{text-align:center;font-size:16px;font-weight:800;min-height:25px;margin:8px 0}.roomline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.code{font-weight:900;letter-spacing:.15em;font-size:19px}.smallbtn{padding:9px 12px;font-size:12px}
+footer{text-align:center;color:#829188;font-size:12px;margin-top:18px}
+@media(max-width:520px){.panel{padding:15px}.field{min-height:260px}.score{font-size:29px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">⚽ FRIENDS ARCADE</div><div class="pill">2-PLAYER ONLINE GAME</div></div>
+  <h1>Penalty Shootout</h1>
+  <p class="sub">Challenge a friend. Five shots each. Who handles the pressure?</p>
+
+  <section class="panel" id="setup">
+    <h2>Start a game</h2>
+    <label class="note" for="name">Your player name</label>
+    <div style="margin:6px 0 14px"><input id="name" maxlength="18" placeholder="e.g. Mo" value="Player"></div>
+    <div class="row">
+      <button class="primary" id="createBtn">Create a room</button>
+      <div>
+        <input id="roomInput" maxlength="6" placeholder="ROOM CODE" style="text-transform:uppercase;margin-bottom:8px">
+        <button class="secondary" id="joinBtn" style="width:100%">Join a room</button>
+      </div>
+    </div>
+    <p class="note" style="margin:14px 0 0">Both players need the same room link/code. For online play, add your free Supabase project details in the setup instructions.</p>
+    <div class="status" id="setupStatus" role="status"></div>
+  </section>
+
+  <section class="panel hidden" id="game">
+    <div class="roomline"><div><div class="note">ROOM CODE</div><div class="code" id="roomCode">------</div></div><button class="secondary smallbtn" id="copyBtn">Copy invite link</button></div>
+    <div class="status" id="connectionStatus">Connecting…</div>
+    <div class="scoreboard">
+      <div class="player" id="p0"><small id="name0">PLAYER 1</small><div class="score" id="score0">0</div></div>
+      <div class="vs">VS</div>
+      <div class="player" id="p1"><small id="name1">PLAYER 2</small><div class="score" id="score1">0</div></div>
+    </div>
+    <div class="field">
+      <div class="goal"></div><div class="keeper" id="keeper">🧤</div><div class="ball" id="ball">⚽</div>
+      <div class="fieldline"></div><div class="fieldlabel">PENALTY AREA</div>
+    </div>
+    <div class="message" id="message">Waiting for your friend…</div>
+    <div class="note" id="instruction" style="text-align:center">Share the room link to invite your friend.</div>
+    <div class="choices hidden" id="choices">
+      <button data-dir="left">↖ Left</button><button data-dir="center">↑ Center</button><button data-dir="right">Right ↗</button>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="secondary" id="newGameBtn" disabled>New shootout</button><button class="dark" id="leaveBtn">Leave room</button></div>
+  </section>
+  <footer>Made for friendly competition. No app installation needed.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/*
+  Add your Supabase Project URL and anon/publishable key below.
+  Never put a Supabase service_role key in browser code.
+*/
+const SUPABASE_URL = "https://vtagxeegsoxofmmuaiay.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_v1CgIlnqVmDKPAu6T7JD-A_E4wga0Jg";
+
+const $ = id => document.getElementById(id);
+let supabase = null, channel = null, room = "", playerIndex = -1, myName = "Player";
+let state = null, isHost = false, presenceCount = 0, channelReady = false;
+const dirs = ["left","center","right"];
+const labels = {left:"LEFT",center:"CENTER",right:"RIGHT"};
+const emoji = {left:"↖",center:"↑",right:"↗"};
+
+function configured(){return SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("YOUR_");}
+function setSetup(msg){$("setupStatus").textContent=msg;}
+function setConn(msg){$("connectionStatus").textContent=msg;}
+function randomCode(){return Math.random().toString(36).slice(2,8).toUpperCase();}
+function freshState(names){return {names, scores:[0,0], turn:0, phase:"shoot", shot:null, dive:null, result:null, finished:false};}
+function send(type,payload={}){if(channel) channel.send({type:"broadcast",event:type,payload});}
+function publish(){if(isHost && state) send("state",{state});}
+function updatePresence(){
+  if(!channel)return;
+  const pres=channel.presenceState();
+  const entries=Object.values(pres).flat();
+  presenceCount=entries.length;
+  if(isHost){
+    if(presenceCount>=2 && state && state.names[1]==="Waiting…"){
+      const guest=entries.find(x=>x.playerIndex===1);
+      if(guest){state.names[1]=guest.name||"Friend";publish();render();}
+    }
+    setConn(presenceCount>=2?"Friend connected":"Waiting for your friend…");
+  } else {
+    setConn(presenceCount>=2?"Connected to room":"Connected — waiting for host…");
+  }
+}
+async function connect(code,host){
+  if(!configured()){setSetup("First add your Supabase URL and anon key in index.html. See README.md.");return;}
+  if(!window.supabase){setSetup("Could not load the realtime library. Check your internet connection.");return;}
+  room=code;isHost=host;myName=$("name").value.trim()||"Player";
+  playerIndex=host?0:1;
+  supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  channel=supabase.channel("penalty-room-"+room,{config:{broadcast:{self:false,ack:true},presence:{key:(host?"host-":"guest-")+Math.random().toString(36).slice(2)}}});
+  channel.on("broadcast",{event:"state"},({payload})=>{
+    if(!isHost && payload && payload.state){state=payload.state;render();}
+  });
+  channel.on("broadcast",{event:"action"},({payload})=>{
+    if(!isHost || !payload)return;
+    handleAction(payload);
+  });
+  channel.on("presence",{event:"sync"},()=>updatePresence());
+  channel.on("presence",{event:"join"},()=>updatePresence());
+  channel.on("presence",{event:"leave"},()=>updatePresence());
+  channel.subscribe(async status=>{
+    if(status==="SUBSCRIBED"){
+      channelReady=true;
+      await channel.track({name:myName,playerIndex,joinedAt:Date.now()});
+      $("setup").classList.add("hidden");$("game").classList.remove("hidden");
+      $("roomCode").textContent=room;
+      if(host){
+        state=freshState([myName,"Waiting…"]);
+        publish();render();
+      } else {
+        setConn("Joined room. Waiting for game state…");
+        send("hello",{name:myName});
+      }
+      updatePresence();
+    } else if(status==="CHANNEL_ERROR" || status==="TIMED_OUT"){
+      setSetup("Could not connect. Check your Supabase settings and try again.");
+    }
+  });
+}
+function render(){
+  if(!state)return;
+  $("name0").textContent=state.names[0]||"Player 1";
+  $("name1").textContent=state.names[1]||"Player 2";
+  $("score0").textContent=state.scores[0];$("score1").textContent=state.scores[1];
+  $("p0").classList.toggle("active",state.turn%2===0 && !state.finished);
+  $("p1").classList.toggle("active",state.turn%2===1 && !state.finished);
+  $("newGameBtn").disabled=!(isHost && state.finished);
+  const choices=$("choices");choices.classList.add("hidden");
+  $("ball").style.left="50%";$("ball").style.bottom="43px";
+  $("keeper").style.left="50%";
+  if(state.finished){
+    $("message").textContent=state.scores[0]===state.scores[1]?"It's a draw! 🤝":(state.scores[0]>state.scores[1]?state.names[0]:state.names[1])+" wins! 🏆";
+    $("instruction").textContent="Final score: "+state.scores[0]+" - "+state.scores[1]+". Host can start another shootout.";
+    return;
+  }
+  const shooter=state.turn%2, keeper=1-shooter, mine=playerIndex;
+  const round=Math.floor(state.turn/2)+1;
+  if(state.phase==="shoot"){
+    $("message").textContent=state.names[shooter]+"'s turn to shoot";
+    $("instruction").textContent=mine===shooter?"Choose where to shoot (the goalkeeper will dive).": "Waiting for "+state.names[shooter]+" to choose a shot…";
+    if(mine===shooter)showChoices("shot");
+  } else if(state.phase==="dive"){
+    $("message").textContent=state.names[keeper]+"'s turn to save";
+    $("instruction").textContent=mine===keeper?"Guess the shot direction and dive!":"Waiting for "+state.names[keeper]+" to dive…";
+    if(mine===keeper)showChoices("dive");
+  } else if(state.phase==="result"){
+    const goal=state.shot!==state.dive;
+    $("keeper").style.left=state.dive==="left"?"28%":state.dive==="right"?"72%":"50%";
+    $("ball").style.left=state.shot==="left"?"28%":state.shot==="right"?"72%":"50%";
+    $("ball").style.bottom="170px";
+    $("message").textContent=goal?"GOAL! ⚽":"SAVED! 🧤";
+    $("instruction").textContent=state.names[shooter]+" shot "+labels[state.shot]+". "+state.names[keeper]+" dived "+labels[state.dive]+". Round "+round+" of 5.";
+    if(isHost)setTimeout(()=>{if(state && state.phase==="result")advance();},2200);
+  }
+}
+function showChoices(kind){
+  $("choices").classList.remove("hidden");
+  [...$("choices").querySelectorAll("button")].forEach(b=>{
+    b.disabled=false;
+    b.onclick=()=>submitChoice(kind,b.dataset.dir);
+  });
+}
+function submitChoice(kind,dir){
+  if(!state || state.phase!==(kind==="shot"?"shoot":"dive"))return;
+  if(isHost){handleAction({kind,dir,playerIndex});}
+  else send("action",{kind,dir,playerIndex});
+  [...$("choices").querySelectorAll("button")].forEach(b=>b.disabled=true);
+  $("instruction").textContent="Choice submitted. Waiting for the other player…";
+}
+function handleAction(a){
+  if(!state || state.finished || !dirs.includes(a.dir))return;
+  const shooter=state.turn%2, keeper=1-shooter;
+  if(a.kind==="shot" && state.phase==="shoot" && a.playerIndex===shooter){
+    state.shot=a.dir;state.phase="dive";
+  } else if(a.kind==="dive" && state.phase==="dive" && a.playerIndex===keeper){
+    state.dive=a.dir;state.phase="result";
+    if(state.shot!==state.dive)state.scores[shooter]++;
+  } else return;
+  publish();render();
+}
+function advance(){
+  if(!isHost || !state)return;
+  state.turn++;
+  state.shot=null;state.dive=null;state.result=null;state.phase="shoot";
+  if(state.turn>=10)state.finished=true;
+  publish();render();
+}
+$("createBtn").onclick=()=>{if(!configured()){setSetup("Open index.html and add your Supabase project URL and anon key first. See README.md.");return;}connect(randomCode(),true);};
+$("joinBtn").onclick=()=>{const c=$("roomInput").value.trim().toUpperCase();if(c.length<4){setSetup("Enter a valid room code.");return;}connect(c,false);};
+$("copyBtn").onclick=async()=>{
+  const link=location.origin+location.pathname+"?room="+room;
+  try{await navigator.clipboard.writeText(link);$("copyBtn").textContent="Copied!";}catch(e){prompt("Copy this invite link:",link);}
+};
+$("newGameBtn").onclick=()=>{if(!isHost)return;state=freshState([myName,state.names[1]||"Friend"]);publish();render();};
+$("leaveBtn").onclick=async()=>{if(channel)await supabase.removeChannel(channel);channel=null;state=null;room="";playerIndex=-1;$("game").classList.add("hidden");$("setup").classList.remove("hidden");setSetup("You left the room.");};
+const params=new URLSearchParams(location.search);
+if(params.get("room"))$("roomInput").value=params.get("room").toUpperCase();
+</script>
+</body>
+</html>
