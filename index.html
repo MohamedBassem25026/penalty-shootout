@@ -9,34 +9,64 @@
 :root{--green:#0b6b45;--deep:#06452f;--lime:#b7f36b;--ink:#13251d;--muted:#65756d;--paper:#f5f8f4;--white:#fff;--red:#ef6461}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eaf4e9,#f7faf6);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);min-height:100vh}
 .wrap{max-width:850px;margin:auto;padding:22px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-weight:900;letter-spacing:.08em;color:var(--green);font-size:14px}.pill{font-size:12px;background:#dff3e3;color:var(--green);padding:7px 11px;border-radius:999px;font-weight:800}
+.topright{display:flex;align-items:center;gap:8px}.mute{padding:6px 10px;font-size:15px;background:#dff3e3;border-radius:999px;line-height:1}
 h1{font-size:clamp(30px,6vw,48px);line-height:1;margin:10px 0 8px;letter-spacing:-.04em}.sub{color:var(--muted);margin:0 0 22px}
 .panel{background:var(--white);border:1px solid #e2ebe2;border-radius:22px;padding:20px;box-shadow:0 12px 35px #163d2110;margin-bottom:16px}
 h2{font-size:18px;margin:0 0 12px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}
-input{width:100%;border:1px solid #d6e2d7;border-radius:12px;padding:13px 14px;font:inherit;outline:none}input:focus{border-color:var(--green);box-shadow:0 0 0 3px #0b6b4518}
+input,select{width:100%;border:1px solid #d6e2d7;border-radius:12px;padding:13px 14px;font:inherit;outline:none;background:#fff;color:var(--ink)}input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #0b6b4518}select:disabled{opacity:.5}
 button{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:800;cursor:pointer;transition:transform .12s,opacity .12s}button:active{transform:scale(.98)}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--green);color:white}.secondary{background:#eaf3eb;color:var(--deep)}.dark{background:var(--deep);color:white}
-.note{font-size:13px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.status{font-size:14px;font-weight:700;color:var(--green);min-height:22px;margin-top:10px}.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}.player{background:#f0f6ef;border-radius:16px;padding:13px}.player.active{outline:2px solid var(--green);background:#e5f5e7}.player small{display:block;color:var(--muted);font-weight:700}.score{font-size:34px;font-weight:900}.vs{font-size:12px;font-weight:900;color:#94a39a}
-.field{position:relative;overflow:hidden;border-radius:18px;min-height:290px;background:repeating-linear-gradient(0deg,#17864f 0px,#17864f 46px,#16804a 46px,#16804a 92px);border:5px solid #e8f3e7;color:white;margin:18px 0}
+.note{font-size:13px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.status{font-size:14px;font-weight:700;color:var(--green);min-height:22px;margin-top:10px}
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;margin-top:6px}.player{background:#f0f6ef;border-radius:16px;padding:13px 10px}.player.active{outline:2px solid var(--green);background:#e5f5e7}.player small{display:block;color:var(--muted);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.score{font-size:34px;font-weight:900;line-height:1.1}.vs{font-size:12px;font-weight:900;color:#94a39a}
+.dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:8px;min-height:14px}.dot{width:13px;height:13px;border-radius:50%;border:2px solid #c3d3c6;transition:background .25s,border-color .25s}.dot.g{background:var(--green);border-color:var(--green)}.dot.s{background:var(--red);border-color:var(--red)}.dot.now{border-color:var(--green)}
+.roundinfo{text-align:center;font-size:13px;font-weight:800;color:var(--muted);margin-top:12px}.roundinfo.sudden{color:var(--red)}
+
+/* pitch */
+.field{position:relative;overflow:hidden;border-radius:18px;height:300px;background:repeating-linear-gradient(0deg,#17864f 0px,#17864f 46px,#16804a 46px,#16804a 92px);border:5px solid #e8f3e7;color:white;margin:14px 0}
 .field:before{content:"";position:absolute;left:10%;right:10%;top:15px;height:115px;border:2px solid #ffffffa6;border-top:0;border-radius:0 0 90px 90px}
-.goal{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(58%,280px);height:86px;border:5px solid white;border-bottom:0;background:repeating-linear-gradient(90deg,#ffffff20 0 2px,transparent 2px 18px),repeating-linear-gradient(0deg,#ffffff20 0 2px,transparent 2px 18px);border-radius:5px 5px 0 0}
-.keeper{position:absolute;top:74px;left:50%;transform:translateX(-50%);font-size:48px;filter:drop-shadow(0 3px 2px #06452f88);transition:left .3s}
-.ball{position:absolute;left:50%;bottom:43px;transform:translateX(-50%);font-size:36px;transition:all .45s cubic-bezier(.2,.8,.2,1)}
+.goal{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(58%,280px);height:86px;border:5px solid white;border-bottom:0;border-radius:5px 5px 0 0;overflow:hidden;background:#0a5a3a55}
+.net{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff3a 0 2px,transparent 2px 14px),repeating-linear-gradient(0deg,#ffffff3a 0 2px,transparent 2px 14px)}
+.net.shake{animation:netShake .95s ease-out}
+@keyframes netShake{0%{transform:scale(1)}10%{transform:scale(1.14,.84) skewX(-8deg)}24%{transform:scale(.92,1.1) skewX(7deg)}38%{transform:scale(1.08,.93) skewX(-5deg)}52%{transform:scale(.97,1.04) skewX(3deg)}68%{transform:scale(1.02,.99) skewX(-2deg)}100%{transform:scale(1)}}
+.ripple{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #ffffffd0;opacity:0;pointer-events:none}
+.ripple.go{animation:ripple .7s ease-out}
+@keyframes ripple{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(3.2)}}
+.keeper{position:absolute;top:34px;left:50%;transform:translateX(-50%);width:54px;height:72px;filter:drop-shadow(0 3px 2px #06452f88);will-change:transform}
+.keeper svg{display:block;animation:sway 1.5s ease-in-out infinite alternate}
+.keeper.diving svg{animation:none}
+@keyframes sway{from{transform:translateX(-5px) rotate(-3deg)}to{transform:translateX(5px) rotate(3deg)}}
+.ball{position:absolute;left:50%;bottom:43px;transform:translateX(-50%);font-size:36px;line-height:1;will-change:transform;z-index:3}
+.spot{position:absolute;left:50%;bottom:40px;width:12px;height:5px;margin-left:-6px;border-radius:50%;background:#ffffffb0}
 .fieldline{position:absolute;bottom:24px;left:10%;right:10%;border-top:2px solid #ffffffa0}.fieldlabel{position:absolute;bottom:7px;width:100%;text-align:center;font-size:11px;letter-spacing:.12em;font-weight:800;color:#ffffffc9}
+.banner{position:absolute;left:0;right:0;top:42%;text-align:center;font-weight:900;font-size:clamp(34px,10vw,64px);letter-spacing:-.02em;opacity:0;pointer-events:none;text-shadow:0 4px 14px #00000066;z-index:5}
+.banner.goal{color:var(--lime)}.banner.save{color:#ffd9d7}
+.banner.show{animation:pop 1.2s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}22%{opacity:1;transform:scale(1.15)}55%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1) translateY(-14px)}}
+.field.shake{animation:fieldShake .4s}
+@keyframes fieldShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}}
+.conf{position:absolute;width:7px;height:10px;border-radius:2px;pointer-events:none;z-index:4}
+
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.choices button{background:#edf5ed;color:var(--deep);border:1px solid #dce9dc}.choices button:hover{background:#dcefdc}
 .message{text-align:center;font-size:16px;font-weight:800;min-height:25px;margin:8px 0}.roomline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.code{font-weight:900;letter-spacing:.15em;font-size:19px}.smallbtn{padding:9px 12px;font-size:12px}
+.gamebar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:stretch}.gamebar>*{flex:1;min-width:140px}
+.pen{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}.pen select{padding:10px 12px}
 footer{text-align:center;color:#829188;font-size:12px;margin-top:18px}
-@media(max-width:520px){.panel{padding:15px}.field{min-height:260px}.score{font-size:29px}}
+@media(max-width:520px){.panel{padding:15px}.field{height:270px}.score{font-size:29px}}
+@media(prefers-reduced-motion:reduce){.net.shake,.field.shake,.keeper svg{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="brand">⚽ FRIENDS ARCADE</div><div class="pill">2-PLAYER ONLINE GAME</div></div>
+  <div class="top"><div class="brand">⚽ FRIENDS ARCADE</div><div class="topright"><button class="mute" id="muteBtn" title="Sound on/off" aria-label="Sound on/off">🔊</button><div class="pill">2-PLAYER ONLINE GAME</div></div></div>
   <h1>Penalty Shootout</h1>
-  <p class="sub">Challenge a friend. Five shots each. Who handles the pressure?</p>
+  <p class="sub">Challenge a friend. Pick how many penalties each. Who handles the pressure?</p>
 
   <section class="panel" id="setup">
     <h2>Start a game</h2>
     <label class="note" for="name">Your player name</label>
     <div style="margin:6px 0 14px"><input id="name" maxlength="18" placeholder="e.g. Mo" value="Player"></div>
+    <label class="note" for="roundsSel">Penalties per player</label>
+    <div style="margin:6px 0 4px"><select id="roundsSel"><option value="3">3 penalties</option><option value="5" selected>5 penalties</option><option value="7">7 penalties</option><option value="10">10 penalties</option></select></div>
+    <p class="note" style="margin:0 0 14px">Only the player who creates the room chooses this. A tie after all penalties goes to sudden death.</p>
     <div class="row">
       <button class="primary" id="createBtn">Create a room</button>
       <div>
@@ -44,7 +74,6 @@ footer{text-align:center;color:#829188;font-size:12px;margin-top:18px}
         <button class="secondary" id="joinBtn" style="width:100%">Join a room</button>
       </div>
     </div>
-    <p class="note" style="margin:14px 0 0">Both players need the same room link/code. For online play, add your free Supabase project details in the setup instructions.</p>
     <div class="status" id="setupStatus" role="status"></div>
   </section>
 
@@ -52,20 +81,42 @@ footer{text-align:center;color:#829188;font-size:12px;margin-top:18px}
     <div class="roomline"><div><div class="note">ROOM CODE</div><div class="code" id="roomCode">------</div></div><button class="secondary smallbtn" id="copyBtn">Copy invite link</button></div>
     <div class="status" id="connectionStatus">Connecting…</div>
     <div class="scoreboard">
-      <div class="player" id="p0"><small id="name0">PLAYER 1</small><div class="score" id="score0">0</div></div>
+      <div class="player" id="p0"><small id="name0">PLAYER 1</small><div class="score" id="score0">0</div><div class="dots" id="dots0"></div></div>
       <div class="vs">VS</div>
-      <div class="player" id="p1"><small id="name1">PLAYER 2</small><div class="score" id="score1">0</div></div>
+      <div class="player" id="p1"><small id="name1">PLAYER 2</small><div class="score" id="score1">0</div><div class="dots" id="dots1"></div></div>
     </div>
-    <div class="field">
-      <div class="goal"></div><div class="keeper" id="keeper">🧤</div><div class="ball" id="ball">⚽</div>
+    <div class="roundinfo" id="roundInfo"></div>
+    <div class="field" id="field">
+      <div class="goal"><div class="net" id="net"></div></div>
+      <div class="ripple" id="ripple"></div>
+      <div class="keeper" id="keeper">
+        <svg viewBox="0 0 60 80" width="54" height="72" aria-hidden="true">
+          <g stroke-linecap="round">
+            <line x1="23" y1="48" x2="22" y2="72" stroke="#1b2b24" stroke-width="8"/>
+            <line x1="37" y1="48" x2="38" y2="72" stroke="#1b2b24" stroke-width="8"/>
+            <line x1="19" y1="30" x2="8" y2="14" stroke="#f5c518" stroke-width="7"/>
+            <line x1="41" y1="30" x2="52" y2="14" stroke="#f5c518" stroke-width="7"/>
+          </g>
+          <circle cx="7" cy="12" r="6.5" fill="#ff7a3d"/><circle cx="53" cy="12" r="6.5" fill="#ff7a3d"/>
+          <rect x="17" y="24" width="26" height="28" rx="8" fill="#f5c518"/>
+          <circle cx="30" cy="15" r="9" fill="#f1c9a5"/>
+        </svg>
+      </div>
+      <div class="spot"></div>
+      <div class="ball" id="ball">⚽</div>
       <div class="fieldline"></div><div class="fieldlabel">PENALTY AREA</div>
+      <div class="banner" id="banner"></div>
     </div>
     <div class="message" id="message">Waiting for your friend…</div>
     <div class="note" id="instruction" style="text-align:center">Share the room link to invite your friend.</div>
     <div class="choices hidden" id="choices">
       <button data-dir="left">↖ Left</button><button data-dir="center">↑ Center</button><button data-dir="right">Right ↗</button>
     </div>
-    <div class="row" style="margin-top:14px"><button class="secondary" id="newGameBtn" disabled>New shootout</button><button class="dark" id="leaveBtn">Leave room</button></div>
+    <div class="gamebar">
+      <div class="pen" id="roundsGameWrap"><span>Penalties</span><select id="roundsGame"><option value="3">3</option><option value="5">5</option><option value="7">7</option><option value="10">10</option></select></div>
+      <button class="secondary" id="newGameBtn" disabled>New shootout</button>
+      <button class="dark" id="leaveBtn">Leave room</button>
+    </div>
   </section>
   <footer>Made for friendly competition. No app installation needed.</footer>
 </div>
@@ -81,17 +132,64 @@ const SUPABASE_ANON_KEY = "sb_publishable_v1CgIlnqVmDKPAu6T7JD-A_E4wga0Jg";
 const $ = id => document.getElementById(id);
 let sb = null, channel = null, room = "", playerIndex = -1, myName = "Player";
 let state = null, isHost = false, presenceCount = 0, channelReady = false;
+let animKey = "", endKey = "", impactDone = false, impactTimer = null, connectTimer = null;
 const dirs = ["left","center","right"];
 const labels = {left:"LEFT",center:"CENTER",right:"RIGHT"};
-const emoji = {left:"↖",center:"↑",right:"↗"};
+const xPct = {left:28,center:50,right:72};
+const ball = $("ball"), keeperEl = $("keeper"), net = $("net"), field = $("field"), banner = $("banner"), ripple = $("ripple");
 
+/* ---------- sound (tiny synthesized effects, no files needed) ---------- */
+let audioCtx = null, muted = false;
+function ac(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();}catch(e){}return audioCtx;}
+function noise(dur,freq,gain,type){
+  const c=ac();if(!c||muted)return;
+  const len=Math.floor(c.sampleRate*dur),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=c.createBufferSource();src.buffer=buf;
+  const f=c.createBiquadFilter();f.type=type||"lowpass";f.frequency.value=freq;
+  const g=c.createGain();g.gain.value=gain;
+  src.connect(f);f.connect(g);g.connect(c.destination);src.start();
+}
+function tone(f1,f2,dur,gain,delay){
+  const c=ac();if(!c||muted)return;
+  const t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();
+  o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(f2,1),t+dur);
+  g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur);
+}
+function sound(kind){
+  try{
+    if(kind==="kick"){noise(.12,500,.8);tone(170,60,.14,.5);}
+    else if(kind==="goal"){noise(1.3,1600,.3,"bandpass");tone(523,523,.18,.25,0);tone(659,659,.18,.25,.12);tone(784,784,.35,.25,.24);}
+    else if(kind==="save"){noise(.15,700,.6);tone(130,70,.16,.4);}
+    else if(kind==="win"){tone(523,523,.2,.3,0);tone(659,659,.2,.3,.18);tone(784,784,.2,.3,.36);tone(1047,1047,.5,.3,.54);}
+  }catch(e){}
+}
+$("muteBtn").onclick=()=>{muted=!muted;$("muteBtn").textContent=muted?"🔇":"🔊";ac();};
+
+/* ---------- helpers ---------- */
 function configured(){return SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("YOUR_");}
 function setSetup(msg){$("setupStatus").textContent=msg;}
 function setConn(msg){$("connectionStatus").textContent=msg;}
 function randomCode(){return Math.random().toString(36).slice(2,8).toUpperCase();}
-function freshState(names){return {names, scores:[0,0], turn:0, phase:"shoot", shot:null, dive:null, result:null, finished:false};}
+function freshState(names,rounds){return {names, rounds:rounds||5, scores:[0,0], history:[[],[]], turn:0, phase:"shoot", shot:null, dive:null, result:null, finished:false};}
 function send(type,payload={}){if(channel) channel.send({type:"broadcast",event:type,payload});}
 function publish(){if(isHost && state) send("state",{state});}
+function resultKey(){return state.turn+":"+state.history[0].length+":"+state.history[1].length;}
+function roundText(round){return round>state.rounds?"Sudden death — extra round "+(round-state.rounds)+".":"Round "+round+" of "+state.rounds+".";}
+
+/* Standard shootout rules: stop early when one side can't be caught; sudden death after a tie. */
+function shouldFinish(s){
+  const t=s.turn,n=s.rounds,sc=s.scores;
+  if(t<2*n){
+    const taken0=Math.ceil(t/2),taken1=Math.floor(t/2);
+    const rem0=Math.max(0,n-taken0),rem1=Math.max(0,n-taken1);
+    return sc[0]>sc[1]+rem1 || sc[1]>sc[0]+rem0;
+  }
+  return t%2===0 && sc[0]!==sc[1];
+}
+
+/* ---------- presence / connection ---------- */
 function updatePresence(){
   if(!channel)return;
   const pres=channel.presenceState();
@@ -109,11 +207,15 @@ function updatePresence(){
 }
 async function connect(code,host){
   if(!configured()){setSetup("First add your Supabase URL and anon key in index.html. See README.md.");return;}
-  if(!window.supabase){setSetup("Could not load the realtime library. Check your internet connection.");return;}
+  if(!window.supabase||!window.supabase.createClient){setSetup("Could not load the realtime library (check internet / ad-blocker).");return;}
+  ac();
+  $("createBtn").disabled=true;$("joinBtn").disabled=true;
   setSetup("Connecting to room… ⏳");
   room=code;isHost=host;myName=$("name").value.trim()||"Player";
   playerIndex=host?0:1;
-  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  const startRounds=parseInt($("roundsSel").value,10)||5;
+  try{ sb=window.supabase.createClient(SUPABASE_URL.trim(),SUPABASE_ANON_KEY.trim()); }
+  catch(e){console.error(e);setSetup("Invalid Supabase URL/key: "+e.message);$("createBtn").disabled=false;$("joinBtn").disabled=false;return;}
   channel=sb.channel("penalty-room-"+room,{config:{broadcast:{self:false,ack:true},presence:{key:(host?"host-":"guest-")+Math.random().toString(36).slice(2)}}});
   channel.on("broadcast",{event:"state"},({payload})=>{
     if(!isHost && payload && payload.state){state=payload.state;render();}
@@ -126,60 +228,165 @@ async function connect(code,host){
   channel.on("presence",{event:"sync"},()=>updatePresence());
   channel.on("presence",{event:"join"},()=>updatePresence());
   channel.on("presence",{event:"leave"},()=>updatePresence());
+  const fail=msg=>{
+    clearTimeout(connectTimer);console.error("Realtime failure:",msg);setSetup(msg);
+    $("createBtn").disabled=false;$("joinBtn").disabled=false;
+    if(channel){try{sb.removeChannel(channel);}catch(e){}channel=null;}
+  };
+  connectTimer=setTimeout(()=>fail("Connection timed out after 12s. Check the Supabase URL/key and that Realtime is enabled."),12000);
   channel.subscribe(async (status,err)=>{
     console.log("Realtime status:",status,err||"");
     if(status==="SUBSCRIBED"){
-      channelReady=true;
-      await channel.track({name:myName,playerIndex,joinedAt:Date.now()});
+      clearTimeout(connectTimer);channelReady=true;
+      $("createBtn").disabled=false;$("joinBtn").disabled=false;
       $("setup").classList.add("hidden");$("game").classList.remove("hidden");
       $("roomCode").textContent=room;
-      if(host){
-        state=freshState([myName,"Waiting…"]);
-        publish();render();
-      } else {
-        setConn("Joined room. Waiting for game state…");
-        send("hello",{name:myName});
-      }
+      $("roundsGameWrap").classList.toggle("hidden",!host);
+      if(host){ state=freshState([myName,"Waiting…"],startRounds); publish();render(); }
+      else { setConn("Joined room. Waiting for game state…"); send("hello",{name:myName}); }
+      try{await channel.track({name:myName,playerIndex,joinedAt:Date.now()});}catch(e){console.error("track failed",e);}
       updatePresence();
-    } else if(status==="CHANNEL_ERROR" || status==="TIMED_OUT"){
-      setSetup("Could not connect: "+((err&&err.message)||status)+". Check Supabase settings.");
+    } else if(status==="CHANNEL_ERROR"){
+      fail("Could not connect: "+((err&&err.message)||"channel error")+". Check your Supabase URL and key.");
+    } else if(status==="TIMED_OUT"){
+      fail("Connection timed out. Check your Supabase URL and key.");
+    } else if(status==="CLOSED" && !channelReady){
+      fail("Connection closed before it opened. Check your Supabase URL and key.");
     }
   });
 }
-function render(){
-  if(!state)return;
+
+/* ---------- scoreboard ---------- */
+function drawBoard(pending){
+  const sc=state.scores.slice(),hist=[state.history[0].slice(),state.history[1].slice()];
+  const shooter=state.turn%2;
+  // While the ball is still flying, show the board as it was before this shot.
+  if(pending && state.shot && state.dive){ if(state.shot!==state.dive)sc[shooter]--; hist[shooter].pop(); }
   $("name0").textContent=state.names[0]||"Player 1";
   $("name1").textContent=state.names[1]||"Player 2";
-  $("score0").textContent=state.scores[0];$("score1").textContent=state.scores[1];
-  $("p0").classList.toggle("active",state.turn%2===0 && !state.finished);
-  $("p1").classList.toggle("active",state.turn%2===1 && !state.finished);
+  $("score0").textContent=sc[0];$("score1").textContent=sc[1];
+  $("p0").classList.toggle("active",shooter===0 && !state.finished);
+  $("p1").classList.toggle("active",shooter===1 && !state.finished);
+  for(let i=0;i<2;i++){
+    const n=Math.max(state.rounds,hist[i].length);let html="";
+    for(let k=0;k<n;k++){
+      const h=hist[i][k];
+      const now=!h && k===hist[i].length && shooter===i && !state.finished;
+      html+='<span class="dot'+(h==="g"?" g":h==="s"?" s":"")+(now?" now":"")+'"></span>';
+    }
+    $("dots"+i).innerHTML=html;
+  }
+}
+
+/* ---------- scene / animations ---------- */
+function resetScene(){
+  clearTimeout(impactTimer);
+  const wasPlaying=animKey!=="";
+  animKey="";impactDone=false;
+  [ball,keeperEl].forEach(e=>{if(e.getAnimations)e.getAnimations().forEach(a=>a.cancel());});
+  keeperEl.classList.remove("diving");
+  net.classList.remove("shake");field.classList.remove("shake");banner.className="banner";
+  if(wasPlaying&&ball.animate)ball.animate([{opacity:0},{opacity:1}],{duration:250});
+}
+function retrigger(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
+function confetti(x,y){
+  const colors=["#b7f36b","#ffffff","#ffd34d","#ef6461"];
+  for(let i=0;i<16;i++){
+    const p=document.createElement("i");p.className="conf";p.style.left=x+"px";p.style.top=y+"px";p.style.background=colors[i%4];
+    field.appendChild(p);
+    const a=Math.random()*Math.PI*2,d=40+Math.random()*80;
+    const an=p.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+34)+"px) scale(.4) rotate("+Math.random()*540+"deg)",opacity:0}],{duration:700+Math.random()*350,easing:"cubic-bezier(.2,.8,.3,1)"});
+    an.onfinish=()=>p.remove();
+  }
+}
+function playResult(shooter,keeper,round){
+  animKey=resultKey();impactDone=false;
+  const key=animKey,w=field.clientWidth,h=field.clientHeight;
+  const shot=state.shot,dive=state.dive,goal=shot!==dive;
+  const dx=(xPct[shot]-50)/100*w;
+  const ty=shot==="center"?66:50;                 // height of the strike inside the goal
+  const dy=ty-(h-43-21);                           // ball travel from the spot up to the goal
+  const kdx=(xPct[dive]-50)/100*w;
+  const side=shot==="left"?-1:shot==="right"?1:0;
+  $("message").textContent="…";
+  $("instruction").textContent=state.names[shooter]+" runs up…";
+  $("choices").classList.add("hidden");
+  sound("kick");
+  if(ball.animate){
+    const endBall=goal
+      ?"translate(calc(-50% + "+dx+"px), "+(dy+26)+"px) scale(.5) rotate(900deg)"               // drops into the net
+      :"translate(calc(-50% + "+(dx+side*80)+"px), "+(dy+100)+"px) scale(.85) rotate(-520deg)";  // parried back out
+    ball.animate([
+      {transform:"translate(-50%,0) scale(1) rotate(0deg)",offset:0,easing:"ease-out"},
+      {transform:"translate(calc(-50% + "+dx*.55+"px), "+(dy*.6-16)+"px) scale(.8) rotate(300deg)",offset:.35,easing:"linear"},
+      {transform:"translate(calc(-50% + "+dx+"px), "+dy+"px) scale(.58) rotate(720deg)",offset:.66,easing:goal?"ease-in":"ease-out"},
+      {transform:endBall,offset:1}
+    ],{duration:950,fill:"forwards"});
+  }
+  keeperEl.classList.add("diving");
+  if(keeperEl.animate){
+    const rot=dive==="left"?-72:dive==="right"?72:0;
+    const kend=dive==="center"?"translate(calc(-50% + 0px), -16px) scale(1.12)":"translate(calc(-50% + "+kdx+"px), 6px) rotate("+rot+"deg)";
+    keeperEl.animate([{transform:"translate(-50%,0) rotate(0deg)"},{transform:kend}],{duration:480,delay:140,easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"});
+  }
+  impactTimer=setTimeout(()=>{
+    if(!state||animKey!==key)return;
+    impactDone=true;drawBoard(false);
+    $("message").textContent=goal?"GOAL! ⚽":"SAVED! 🧤";
+    $("instruction").textContent=state.names[shooter]+" shot "+labels[shot]+". "+state.names[keeper]+" dived "+labels[dive]+". "+roundText(round);
+    banner.textContent=goal?"GOAL!":"SAVED!";
+    banner.className="banner "+(goal?"goal":"save");void banner.offsetWidth;banner.classList.add("show");
+    if(goal){
+      const gr=document.querySelector(".goal").getBoundingClientRect();
+      const hitX=field.getBoundingClientRect().left+w*xPct[shot]/100;
+      net.style.transformOrigin=Math.max(0,Math.min(100,(hitX-gr.left)/gr.width*100))+"% 50%";
+      retrigger(net,"shake");
+      ripple.style.left=xPct[shot]+"%";ripple.style.top=ty+"px";retrigger(ripple,"go");
+      retrigger(field,"shake");
+      if(field.animate)confetti(w*xPct[shot]/100,ty);
+      sound("goal");
+      if(navigator.vibrate)try{navigator.vibrate([60,40,90]);}catch(e){}
+    } else { sound("save"); if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){} }
+  },627);
+  if(isHost)setTimeout(()=>{if(state && state.phase==="result" && resultKey()===key)advance();},3200);
+}
+
+/* ---------- render ---------- */
+function render(){
+  if(!state)return;
+  const inResult=state.phase==="result" && !state.finished;
+  const key=inResult?resultKey():"";
+  drawBoard(inResult && !(key===animKey && impactDone));
+  const info=$("roundInfo");
+  const round=Math.floor(state.turn/2)+1;
+  if(state.finished){info.textContent=state.history[0].length>state.rounds?"Final — decided in sudden death":"Final — "+state.rounds+" penalties each";info.className="roundinfo";}
+  else if(round>state.rounds){info.textContent="Sudden death ⚡ extra round "+(round-state.rounds);info.className="roundinfo sudden";}
+  else{info.textContent="Round "+round+" of "+state.rounds;info.className="roundinfo";}
+  const canEdit=isHost && (state.finished || (state.turn===0 && state.phase==="shoot"));
+  $("roundsGame").value=String(state.rounds);$("roundsGame").disabled=!canEdit;
   $("newGameBtn").disabled=!(isHost && state.finished);
-  const choices=$("choices");choices.classList.add("hidden");
-  $("ball").style.left="50%";$("ball").style.bottom="43px";
-  $("keeper").style.left="50%";
+  if(!inResult){
+    resetScene();
+    $("choices").classList.add("hidden");
+  }
   if(state.finished){
-    $("message").textContent=state.scores[0]===state.scores[1]?"It's a draw! 🤝":(state.scores[0]>state.scores[1]?state.names[0]:state.names[1])+" wins! 🏆";
+    const win=state.scores[0]===state.scores[1]?null:(state.scores[0]>state.scores[1]?0:1);
+    $("message").textContent=win===null?"It's a draw! 🤝":state.names[win]+" wins! 🏆";
     $("instruction").textContent="Final score: "+state.scores[0]+" - "+state.scores[1]+". Host can start another shootout.";
+    if(win!==null && endKey!==room+":"+state.turn+":"+state.scores.join("-")){endKey=room+":"+state.turn+":"+state.scores.join("-");sound("win");}
     return;
   }
   const shooter=state.turn%2, keeper=1-shooter, mine=playerIndex;
-  const round=Math.floor(state.turn/2)+1;
   if(state.phase==="shoot"){
     $("message").textContent=state.names[shooter]+"'s turn to shoot";
-    $("instruction").textContent=mine===shooter?"Choose where to shoot (the goalkeeper will dive).": "Waiting for "+state.names[shooter]+" to choose a shot…";
+    $("instruction").textContent=mine===shooter?"Choose where to shoot (the goalkeeper will dive).":"Waiting for "+state.names[shooter]+" to choose a shot…";
     if(mine===shooter)showChoices("shot");
   } else if(state.phase==="dive"){
     $("message").textContent=state.names[keeper]+"'s turn to save";
     $("instruction").textContent=mine===keeper?"Guess the shot direction and dive!":"Waiting for "+state.names[keeper]+" to dive…";
     if(mine===keeper)showChoices("dive");
   } else if(state.phase==="result"){
-    const goal=state.shot!==state.dive;
-    $("keeper").style.left=state.dive==="left"?"28%":state.dive==="right"?"72%":"50%";
-    $("ball").style.left=state.shot==="left"?"28%":state.shot==="right"?"72%":"50%";
-    $("ball").style.bottom="170px";
-    $("message").textContent=goal?"GOAL! ⚽":"SAVED! 🧤";
-    $("instruction").textContent=state.names[shooter]+" shot "+labels[state.shot]+". "+state.names[keeper]+" dived "+labels[state.dive]+". Round "+round+" of 5.";
-    if(isHost && !window._adv){window._adv=true;setTimeout(()=>{window._adv=false;if(state && state.phase==="result")advance();},2200);}
+    if(animKey!==key)playResult(shooter,keeper,round);
   }
 }
 function showChoices(kind){
@@ -191,6 +398,7 @@ function showChoices(kind){
 }
 function submitChoice(kind,dir){
   if(!state || state.phase!==(kind==="shot"?"shoot":"dive"))return;
+  ac();
   if(isHost){handleAction({kind,dir,playerIndex});}
   else send("action",{kind,dir,playerIndex});
   [...$("choices").querySelectorAll("button")].forEach(b=>b.disabled=true);
@@ -203,25 +411,43 @@ function handleAction(a){
     state.shot=a.dir;state.phase="dive";
   } else if(a.kind==="dive" && state.phase==="dive" && a.playerIndex===keeper){
     state.dive=a.dir;state.phase="result";
-    if(state.shot!==state.dive)state.scores[shooter]++;
+    const goal=state.shot!==state.dive;
+    if(goal)state.scores[shooter]++;
+    state.history[shooter].push(goal?"g":"s");
   } else return;
   publish();render();
 }
 function advance(){
-  if(!isHost || !state)return;
+  if(!isHost || !state || state.phase!=="result")return;
   state.turn++;
   state.shot=null;state.dive=null;state.result=null;state.phase="shoot";
-  if(state.turn>=10)state.finished=true;
+  if(shouldFinish(state))state.finished=true;
   publish();render();
 }
+function restart(rounds){
+  if(!isHost||!state)return;
+  state=freshState([myName,state.names[1]||"Friend"],rounds||state.rounds);
+  publish();render();
+}
+
+/* ---------- buttons ---------- */
 $("createBtn").onclick=()=>{if(!configured()){setSetup("Open index.html and add your Supabase project URL and anon key first. See README.md.");return;}connect(randomCode(),true);};
 $("joinBtn").onclick=()=>{const c=$("roomInput").value.trim().toUpperCase();if(c.length<4){setSetup("Enter a valid room code.");return;}connect(c,false);};
 $("copyBtn").onclick=async()=>{
   const link=location.origin+location.pathname+"?room="+room;
   try{await navigator.clipboard.writeText(link);$("copyBtn").textContent="Copied!";}catch(e){prompt("Copy this invite link:",link);}
 };
-$("newGameBtn").onclick=()=>{if(!isHost)return;state=freshState([myName,state.names[1]||"Friend"]);publish();render();};
-$("leaveBtn").onclick=async()=>{if(channel)await sb.removeChannel(channel);channel=null;state=null;room="";playerIndex=-1;$("game").classList.add("hidden");$("setup").classList.remove("hidden");setSetup("You left the room.");};
+$("newGameBtn").onclick=()=>{if(!isHost)return;restart(parseInt($("roundsGame").value,10));};
+$("roundsGame").onchange=()=>{
+  if(isHost && state && (state.finished || (state.turn===0 && state.phase==="shoot")))restart(parseInt($("roundsGame").value,10));
+  else if(state)$("roundsGame").value=String(state.rounds);
+};
+$("leaveBtn").onclick=async()=>{
+  if(channel&&sb)await sb.removeChannel(channel);
+  channel=null;channelReady=false;state=null;room="";playerIndex=-1;
+  resetScene();$("copyBtn").textContent="Copy invite link";
+  $("game").classList.add("hidden");$("setup").classList.remove("hidden");setSetup("You left the room.");
+};
 const params=new URLSearchParams(location.search);
 if(params.get("room"))$("roomInput").value=params.get("room").toUpperCase();
 </script>
